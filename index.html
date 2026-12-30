@@ -7,89 +7,38 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #090a0d;
-      --panel: #12141a;
-      --panel-2: #1a1d26;
-      --crimson: #e11d48;
-      --crimson-glow: rgba(225, 29, 72, 0.35);
-      --gold: #f59e0b;
-      --ok: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #090a0d; --panel: #12141a; --panel-2: #1a1d26;
+      --crimson: #e11d48; --crimson-glow: rgba(225, 29, 72, 0.35);
+      --gold: #f59e0b; --ok: #10b981; --text: #f8fafc; --muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
     .hidden { display: none !important; }
-    .topbar {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 14px; background: rgba(9, 10, 13, 0.92); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
+    .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: rgba(9, 10, 13, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; }
-    .badge {
-      width: 32px; height: 32px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--crimson), #9f1239);
-      display: grid; place-items: center; font-size: 13px;
-    }
-    .pill {
-      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
+    .badge { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, var(--crimson), #9f1239); display: grid; place-items: center; font-size: 13px; }
+    .pill { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .pill.bal { border-color: rgba(225,29,72,0.45); display: flex; align-items: center; gap: 6px; }
     .pill.bal .plus { color: var(--crimson); font-size: 15px; }
     .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 12px;
-    }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
     .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .avatar {
-      width: 44px; height: 44px; border-radius: 50%; background: var(--crimson);
-      display: grid; place-items: center; font-weight: 900; font-size: 18px;
-    }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--crimson); display: grid; place-items: center; font-weight: 900; font-size: 18px; }
     .bal-box { text-align: center; padding: 10px 4px; }
     .bal-big { font-size: 36px; font-weight: 900; letter-spacing: -0.5px; }
     .bal-big span { font-size: 16px; color: var(--crimson); }
     .three-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
-    .mini-card {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 8px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 700;
-    }
+    .mini-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 700; }
     .mini-card .ico { font-size: 20px; display: block; margin-bottom: 6px; }
-    .btn-play {
-      width: 100%; border: 0; border-radius: 16px; padding: 15px;
-      background: linear-gradient(135deg, #f43f5e, var(--crimson));
-      color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 10px 28px var(--crimson-glow);
-    }
-    .btn {
-      border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 800;
-      cursor: pointer; color: #fff; background: var(--crimson); font-size: 13px;
-    }
+    .btn-play { width: 100%; border: 0; border-radius: 16px; padding: 15px; background: linear-gradient(135deg, #f43f5e, var(--crimson)); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 10px 28px var(--crimson-glow); }
+    .btn { border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 800; cursor: pointer; color: #fff; background: var(--crimson); font-size: 13px; }
     .btn.sec { background: var(--panel-2); border: 1px solid var(--border); }
-    .field {
-      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); margin-bottom: 10px; font-size: 14px;
-    }
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      background: rgba(14, 16, 22, 0.96); border-top: 1px solid var(--border); padding: 6px 4px;
-    }
-    .nav-btn {
-      background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px;
-    }
+    .field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); margin-bottom: 10px; font-size: 14px; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(14, 16, 22, 0.96); border-top: 1px solid var(--border); padding: 6px 4px; }
+    .nav-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px; }
     .nav-btn.active { color: #fff; }
-    .stats-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      background: #fff; color: #0f172a; border-radius: 14px; overflow: hidden; margin-bottom: 12px;
-      text-align: center; font-weight: 900;
-    }
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; color: #0f172a; border-radius: 14px; overflow: hidden; margin-bottom: 12px; text-align: center; font-weight: 900; }
     .stats-strip > div { padding: 8px 6px; border-right: 1px solid #e2e8f0; }
     .stats-strip > div:last-child { border-right: 0; }
     .stats-strip small { display: block; font-size: 10px; color: #64748b; }
@@ -97,66 +46,37 @@
     @media (max-width: 560px) { .room-layout { grid-template-columns: 1fr; } }
     .master-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
     .m-head { font-size: 10px; font-weight: 900; text-align: center; color: var(--crimson); padding: 2px; }
-    .m-cell {
-      font-size: 10px; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 5px;
-      background: var(--panel-2); color: var(--muted);
-    }
+    .m-cell { font-size: 10px; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 5px; background: var(--panel-2); color: var(--muted); }
     .m-cell.hit { background: var(--crimson); color: #fff; }
-    .last-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .l-pill {
-      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 900;
-      background: var(--panel-2); border: 1px solid var(--border);
-    }
+    .last-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .l-pill { padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 900; background: var(--panel-2); border: 1px solid var(--border); }
     .l-pill.main { background: var(--crimson); border-color: transparent; }
     .grid-5x5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
-    .cell {
-      aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: #fff; font-weight: 800; font-size: 14px;
-      display: grid; place-items: center; cursor: pointer;
-    }
+    .cell { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center; cursor: pointer; }
     .cell.marked { background: var(--ok); color: #052e16; border-color: transparent; }
     .cell.free { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
-    .btn-bingo {
-      width: 100%; border: 0; border-radius: 12px; padding: 12px; font-weight: 900; cursor: pointer;
-      color: #fff; background: linear-gradient(90deg, var(--gold), var(--crimson));
-    }
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.72);
-      display: flex; align-items: flex-end; justify-content: center;
-    }
-    .sheet {
-      width: 100%; max-width: 640px; background: var(--panel); border-top-left-radius: 24px;
-      border-top-right-radius: 24px; padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow: auto;
-    }
+    .btn-bingo { width: 100%; border: 0; border-radius: 12px; padding: 12px; font-weight: 900; cursor: pointer; color: #fff; background: linear-gradient(90deg, var(--gold), var(--crimson)); }
+    .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.72); display: flex; align-items: flex-end; justify-content: center; }
+    .sheet { width: 100%; max-width: 640px; background: var(--panel); border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow: auto; }
     .lines-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mini-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 6px; }
     .mini-5 i { aspect-ratio: 1; display: block; border-radius: 3px; background: var(--panel-2); }
     .mini-5 i.on { background: var(--crimson); }
-    .toast {
-      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90;
-      background: #111827; border: 1px solid rgba(255,255,255,0.2); color: #fff;
-      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    }
+    .toast { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90; background: #111827; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; }
     .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="badge">TB</div>
-      <span>TOKYO BINGO</span>
-    </div>
+    <div class="brand"><div class="badge">TB</div><span>TOKYO BINGO</span></div>
     <div style="display:flex;align-items:center;gap:6px;">
-      <button id="btn-lang" class="pill" type="button">EN</button>
-      <button id="btn-top-bal" class="pill bal hidden" type="button">
-        <span id="top-bal-text">0.00 Birr</span><span class="plus">+</span>
-      </button>
+      <button id="btn-voice" class="pill" type="button">🔊</button>
+      <button id="btn-top-bal" class="pill bal hidden" type="button"><span id="top-bal-text">0.00 Birr</span><span class="plus">+</span></button>
       <button id="btn-logout" class="pill hidden" type="button">ውጣ</button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- Auth -->
     <section id="screen-auth" class="card hidden">
       <h2 style="margin:0 0 6px;text-align:center;">TOKYO BINGO</h2>
       <div class="note" style="text-align:center;margin-bottom:12px;">በስልክ ቁጥር ይመዝገቡ ወይም ይግቡ</div>
@@ -172,7 +92,6 @@
       <div id="auth-status" class="note" style="margin-top:8px;"></div>
     </section>
 
-    <!-- Lobby -->
     <section id="screen-lobby" class="hidden">
       <div class="card profile-row">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -184,13 +103,12 @@
         </div>
         <button id="btn-refresh" class="pill" type="button">ባላንስ አድስ</button>
       </div>
-
       <div class="card bal-box">
         <div class="note">ያለዎት ባላንስ</div>
         <div id="lobby-bal" class="bal-big">0.00 <span>Birr</span></div>
         <div class="three-cards">
           <div class="mini-card"><span class="ico">💵</span>መወራረጃ ይምረጡ</div>
-          <div class="mini-card"><span class="ico">🃏</span>እስከ 2 ካርድ</div>
+          <div class="mini-card"><span class="ico">🤖</span>Auto Caller</div>
           <div class="mini-card"><span class="ico">🏆</span>BINGO! ይበሉ</div>
         </div>
         <button id="btn-play" class="btn-play" type="button">Play Bingo (ጨዋታ ጀምር)</button>
@@ -198,7 +116,6 @@
       </div>
     </section>
 
-    <!-- Game Room -->
     <section id="screen-room" class="hidden">
       <div class="stats-strip">
         <div><small>ደረጃ</small><span id="st-pot">0 Birr</span></div>
@@ -206,12 +123,10 @@
         <div><small>LAST #</small><span id="st-last">-</span></div>
       </div>
       <div class="room-layout">
-        <div class="card" style="padding:10px;">
-          <div id="master-board" class="master-grid"></div>
-        </div>
+        <div class="card" style="padding:10px;"><div id="master-board" class="master-grid"></div></div>
         <div>
           <div class="card" style="padding:12px;">
-            <div class="note" style="margin-bottom:6px;">Last Called • LIVE</div>
+            <div class="note" style="margin-bottom:6px;">Last Called • <span id="auto-badge" style="color:#34d399;font-weight:800;">AUTO ON</span></div>
             <div id="last-pills" class="last-pills"></div>
             <div id="player-card" class="grid-5x5"></div>
             <button id="btn-bingo" class="btn-bingo" type="button">🏆 BINGO!</button>
@@ -222,33 +137,25 @@
       <button id="btn-leave" class="btn sec" style="width:100%;" type="button">← Leave Room (ከጨዋታ ውጣ)</button>
     </section>
 
-    <!-- Transfer View -->
     <section id="screen-transfer" class="card hidden">
       <h3 style="margin:0 0 10px;">⇄ ገንዘብ ማስተላለፊያ (ቴሌብር)</h3>
-      <div class="card" style="background:var(--panel-2);padding:12px;text-align:center;">
-        Balance: <strong id="tr-bal">0.00 Birr</strong>
-      </div>
+      <div class="card" style="background:var(--panel-2);padding:12px;text-align:center;">Balance: <strong id="tr-bal">0.00 Birr</strong></div>
       <input id="tr-phone" class="field" type="tel" placeholder="Recipient Phone (09xxxxxxxx)" />
       <input id="tr-amount" class="field" type="number" min="50" placeholder="Amount (Min 50 Birr)" />
       <button id="btn-send-tr" class="btn-play" type="button">ላክ (Send)</button>
       <div id="tr-status" class="note" style="margin-top:8px;"></div>
     </section>
 
-    <!-- Leaders View -->
     <section id="screen-leaders" class="card hidden">
       <h3 style="margin:0 0 10px;">🏆 Leaders</h3>
       <div id="leaders-list" class="note">በመጫን ላይ...</div>
     </section>
   </main>
 
-  <!-- Wallet Modal (Telebirr Only: 0941084017 Yonas) -->
   <div id="modal-wallet" class="modal-bg hidden">
     <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div>
-          <h3 style="margin:0;">ቦርሳ (Wallet) — ቴሌብር ብቻ</h3>
-          <div id="wallet-bal" class="note">Balance: 0.00 Birr</div>
-        </div>
+        <div><h3 style="margin:0;">ቦርሳ (Wallet) — ቴሌብር ብቻ</h3><div id="wallet-bal" class="note">Balance: 0.00 Birr</div></div>
         <button id="close-wallet" class="pill" type="button">✕</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
@@ -274,7 +181,6 @@
     </div>
   </div>
 
-  <!-- Rules Modal -->
   <div id="modal-rules" class="modal-bg hidden">
     <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -315,14 +221,24 @@
     let board = [];
     let marked = new Set(["2,2"]);
     let poll = null;
+    let lastSpoken = null;
+    let voiceEnabled = true;
 
     const $ = (id) => document.getElementById(id);
     const toast = (m) => {
-      const el = $("toast");
-      el.textContent = m; el.classList.remove("hidden");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+      const el = $("toast"); el.textContent = m; el.classList.remove("hidden");
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
     };
+
+    function speakCall(prefix, n) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(`${prefix} ${n}`);
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
 
     function setSession(t, u) {
       token = t || ""; user = u || null;
@@ -354,9 +270,7 @@
     function showView(view) {
       if (view !== "auth" && (!token || !user)) view = "auth";
       if (view !== "room" && poll) { clearInterval(poll); poll = null; }
-      for (const id of ["screen-auth", "screen-lobby", "screen-room", "screen-transfer", "screen-leaders"]) {
-        $(id).classList.add("hidden");
-      }
+      for (const id of ["screen-auth", "screen-lobby", "screen-room", "screen-transfer", "screen-leaders"]) $(id).classList.add("hidden");
       if (view === "auth") $("screen-auth").classList.remove("hidden");
       if (view === "lobby") {
         $("screen-lobby").classList.remove("hidden");
@@ -388,35 +302,23 @@
       const set = new Set(called);
       const heads = ["B","I","N","G","O"].map((h) => `<div class="m-head">${h}</div>`).join("");
       const cells = [];
-      for (let r = 0; r < 15; r++) {
-        for (let c = 0; c < 5; c++) {
-          const n = c * 15 + r + 1;
-          cells.push(`<div class="m-cell ${set.has(n) ? "hit" : ""}">${n}</div>`);
-        }
+      for (let r = 0; r < 15; r++) for (let c = 0; c < 5; c++) {
+        const n = c * 15 + r + 1;
+        cells.push(`<div class="m-cell ${set.has(n) ? "hit" : ""}">${n}</div>`);
       }
       $("master-board").innerHTML = heads + cells.join("");
     }
 
     function renderCard() {
       if (!board.length) return;
-      const el = $("player-card");
-      el.innerHTML = "";
-      for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 5; c++) {
-          const v = board[r][c];
-          const isFree = r === 2 && c === 2;
-          const key = `${r},${c}`;
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "cell" + (isFree ? " free marked" : marked.has(key) ? " marked" : "");
-          b.textContent = isFree ? "★" : v;
-          b.onclick = () => {
-            if (isFree) return;
-            if (marked.has(key)) marked.delete(key); else marked.add(key);
-            renderCard();
-          };
-          el.appendChild(b);
-        }
+      const el = $("player-card"); el.innerHTML = "";
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+        const v = board[r][c]; const isFree = r === 2 && c === 2; const key = `${r},${c}`;
+        const b = document.createElement("button"); b.type = "button";
+        b.className = "cell" + (isFree ? " free marked" : marked.has(key) ? " marked" : "");
+        b.textContent = isFree ? "★" : v;
+        b.onclick = () => { if (isFree) return; if (marked.has(key)) marked.delete(key); else marked.add(key); renderCard(); };
+        el.appendChild(b);
       }
     }
 
@@ -434,7 +336,15 @@
       $("last-pills").innerHTML = recent.length
         ? recent.map((n, i) => `<div class="l-pill ${i === 0 ? "main" : ""}">${prefix(n)}${n}</div>`).join("")
         : `<div class="note">ገና አልተጠራም</div>`;
+      const autoOn = Number(game.auto_call_enabled ?? 1) === 1;
+      $("auto-badge").textContent = autoOn ? "AUTO ON" : "AUTO OFF";
+      $("auto-badge").style.color = autoOn ? "#34d399" : "#f87171";
       $("room-status").textContent = game.winner_user_id ? "ጨዋታው ተጠናቋል (አሸናፊ ተገኝቷል)" : `Status: ${game.status}`;
+
+      if (last && last !== lastSpoken) {
+        lastSpoken = last;
+        speakCall(prefix(last), last);
+      }
     }
 
     async function syncGame() {
@@ -461,6 +371,12 @@
       $("wtab-wd").className = !isDep ? "btn" : "btn sec";
       $("wallet-status").textContent = "";
     }
+
+    $("btn-voice").onclick = () => {
+      voiceEnabled = !voiceEnabled;
+      $("btn-voice").textContent = voiceEnabled ? "🔊" : "🔇";
+      toast(voiceEnabled ? "ድምጽ በርቷል" : "ድምጽ ጠፍቷል");
+    };
 
     $("tab-reg").onclick = () => { authMode = "register"; $("tab-reg").className = "btn"; $("tab-log").className = "btn sec"; $("auth-submit").textContent = "ተመዝግበህ ግባ"; };
     $("tab-log").onclick = () => { authMode = "login"; $("tab-log").className = "btn"; $("tab-reg").className = "btn sec"; $("auth-submit").textContent = "ግባ"; };
@@ -490,9 +406,10 @@
         const joined = await api(`/api/games/${active.game.id}/join`, { method: "POST" });
         setSession(token, { ...user, balance: Number(joined.balance_santim || 0) / 100 });
         marked = new Set(["2,2"]);
+        lastSpoken = null;
         applyGame(active.game, joined.card);
         showView("room");
-        poll = setInterval(() => syncGame().catch(() => {}), 3000);
+        poll = setInterval(() => syncGame().catch(() => {}), 2000);
       } catch (err) { $("lobby-status").textContent = err.message; toast(err.message); }
     };
 
@@ -511,10 +428,7 @@
       try {
         const res = await api("/api/wallet/transfer", {
           method: "POST",
-          body: JSON.stringify({
-            recipient_phone: $("tr-phone").value.trim(),
-            amount_santim: Math.round(Number($("tr-amount").value || 0) * 100)
-          })
+          body: JSON.stringify({ recipient_phone: $("tr-phone").value.trim(), amount_santim: Math.round(Number($("tr-amount").value || 0) * 100) })
         });
         setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
         $("tr-status").textContent = "ተላልፏል!"; toast("ተላልፏል!");
@@ -525,11 +439,7 @@
       try {
         await api("/api/wallet/deposit", {
           method: "POST",
-          body: JSON.stringify({
-            amount_santim: Math.round(Number($("dep-amount").value || 0) * 100),
-            sender_phone: $("dep-phone").value.trim(),
-            tx_ref: $("dep-ref").value.trim()
-          })
+          body: JSON.stringify({ amount_santim: Math.round(Number($("dep-amount").value || 0) * 100), sender_phone: $("dep-phone").value.trim(), tx_ref: $("dep-ref").value.trim() })
         });
         $("wallet-status").textContent = "የቴሌብር Deposit ጥያቄ ተልኳል (በAdmin ይረጋገጣል)።";
       } catch (err) { $("wallet-status").textContent = err.message; }
@@ -539,10 +449,7 @@
       try {
         const res = await api("/api/wallet/withdraw", {
           method: "POST",
-          body: JSON.stringify({
-            amount_santim: Math.round(Number($("wd-amount").value || 0) * 100),
-            account_phone: $("wd-phone").value.trim()
-          })
+          body: JSON.stringify({ amount_santim: Math.round(Number($("wd-amount").value || 0) * 100), account_phone: $("wd-phone").value.trim() })
         });
         setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
         $("wallet-status").textContent = "የቴሌብር Withdraw ጥያቄ ተልኳል።";
@@ -577,9 +484,7 @@
         const me = await api("/api/me");
         setSession(token, { ...me.user, balance: Number(me.balance_santim || 0) / 100 });
         showView("lobby");
-      } catch (_) {
-        setSession("", null); showView("auth");
-      }
+      } catch (_) { setSession("", null); showView("auth"); }
     });
   </script>
 </body>
