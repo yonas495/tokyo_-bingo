@@ -210,6 +210,7 @@
       font-size: 13px;
       color: var(--muted);
       margin-top: 8px;
+      word-break: break-word;
     }
 
     .toast {
@@ -236,7 +237,7 @@
     </div>
     <div class="top-actions">
       <button id="btn-lang" class="pill btn small secondary" type="button">EN</button>
-      <div id="balance-pill" class="pill hidden">💰 0</div>
+      <div id="balance-pill" class="pill hidden">💰 0.00 Birr</div>
       <button id="btn-logout" class="pill btn small secondary hidden" type="button">ውጣ</button>
     </div>
   </header>
@@ -247,7 +248,7 @@
       <div class="auth-hero">
         <div class="auth-logo">TB</div>
         <h2 style="margin:0 0 6px;">TOKYO BINGO</h2>
-        <div style="color:var(--muted);font-size:14px;">ይመዝገቡ ወይም በስልክ ቁጥር ይግቡ</div>
+        <div id="auth-subtitle" style="color:var(--muted);font-size:14px;">በስልክ ቁጥር ይመዝገቡ ወይም ይግቡ</div>
       </div>
 
       <div class="tabs">
@@ -256,9 +257,8 @@
       </div>
 
       <form id="form-auth">
-        <input id="auth-name" class="field" type="text" placeholder="ሙሉ ስም (Full Name)" required />
-        <input id="auth-phone" class="field" type="tel" placeholder="09xxxxxxxx ወይም +2519xxxxxxxx" required />
-        <input id="auth-password" class="field" type="password" placeholder="ፓስወርድ (Min 4 chars)" minlength="4" required />
+        <input id="auth-phone" class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx ወይም +2519xxxxxxxx" required />
+        <input id="auth-password" class="field" type="password" autocomplete="current-password" placeholder="ፓስወርድ (8–128 ቁምፊ)" minlength="8" maxlength="128" required />
         <button id="auth-submit" class="btn" style="width:100%;" type="submit">ተመዝግበህ ግባ</button>
       </form>
       <div id="auth-status" class="status"></div>
@@ -285,7 +285,7 @@
     <section id="screen-game" class="card hidden">
       <div class="called-box">
         <div>
-          <div style="color:var(--muted);font-size:12px;">የተጠራ ቁጥር</div>
+          <div id="called-heading" style="color:var(--muted);font-size:12px;">የተጠራ ቁጥር</div>
           <div id="called-label" style="font-size:20px;font-weight:800;">-</div>
         </div>
         <div id="called-ball" class="called-ball">--</div>
@@ -296,7 +296,7 @@
       </div>
 
       <div id="board" class="grid-5x5"></div>
-      <div id="game-status" class="status"></div>
+      <div id="game-status" class="status">ይህ ገጽ የካርድ ማሳያ ሙከራ ነው፤ እውነተኛ የቀጥታ ጨዋታ ጥሪና የBINGO ማረጋገጫ ገና ከBackend ጋር አልተገናኘም።</div>
     </section>
   </main>
 
@@ -307,6 +307,43 @@
     const STORAGE_TOKEN_KEY = "tokyo_bingo_token";
     const STORAGE_USER_KEY = "tokyo_bingo_user";
 
+    const I18N = {
+      am: {
+        langBtn: "EN",
+        logout: "ውጣ",
+        authSubtitle: "በስልክ ቁጥር ይመዝገቡ ወይም ይግቡ",
+        tabRegister: "መዝገብ (Register)",
+        tabLogin: "መግቢያ (Login)",
+        phonePlaceholder: "09xxxxxxxx ወይም +2519xxxxxxxx",
+        passwordPlaceholder: "ፓስወርድ (8–128 ቁምፊ)",
+        submitRegister: "ተመዝግበህ ግባ",
+        submitLogin: "ግባ",
+        newGame: "🎮 ጨዋታ ጀምር",
+        refreshBalance: "ባላንስ አድስ",
+        soundTest: "🔊 ድምጽ ሞክር",
+        calledHeading: "የተጠራ ቁጥር",
+        callNext: "ቀጣይ ቁጥር",
+        gameNote: "ይህ ገጽ የካርድ ማሳያ ሙከራ ነው፤ እውነተኛ የቀጥታ ጨዋታ ጥሪና የBINGO ማረጋገጫ ገና ከBackend ጋር አልተገናኘም።"
+      },
+      en: {
+        langBtn: "AM",
+        logout: "Logout",
+        authSubtitle: "Register or sign in with your phone number",
+        tabRegister: "Register",
+        tabLogin: "Login",
+        phonePlaceholder: "09xxxxxxxx or +2519xxxxxxxx",
+        passwordPlaceholder: "Password (8–128 chars)",
+        submitRegister: "Register & Enter",
+        submitLogin: "Sign In",
+        newGame: "🎮 Start Game",
+        refreshBalance: "Refresh Balance",
+        soundTest: "🔊 Test Sound",
+        calledHeading: "Called Number",
+        callNext: "Next Number",
+        gameNote: "Card preview mode: live server number calls and BINGO verification are not connected yet."
+      }
+    };
+
     let token = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
     let user = JSON.parse(localStorage.getItem(STORAGE_USER_KEY) || "null");
     let authMode = "register";
@@ -316,6 +353,25 @@
     let audioCtx = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function applyLanguage() {
+      const t = I18N[lang] || I18N.am;
+      $("btn-lang").textContent = t.langBtn;
+      $("btn-logout").textContent = t.logout;
+      $("auth-subtitle").textContent = t.authSubtitle;
+      $("tab-register").textContent = t.tabRegister;
+      $("tab-login").textContent = t.tabLogin;
+      $("auth-phone").placeholder = t.phonePlaceholder;
+      $("auth-password").placeholder = t.passwordPlaceholder;
+      $("auth-submit").textContent = authMode === "register" ? t.submitRegister : t.submitLogin;
+      $("btn-new-game").textContent = t.newGame;
+      $("btn-refresh-me").textContent = t.refreshBalance;
+      $("btn-sound-test").textContent = t.soundTest;
+      $("called-heading").textContent = t.calledHeading;
+      $("btn-call-next").textContent = t.callNext;
+      $("game-status").textContent = t.gameNote;
+      renderHeader();
+    }
 
     function toast(msg) {
       const el = $("toast");
@@ -353,7 +409,8 @@
       const pill = $("balance-pill");
       const logoutBtn = $("btn-logout");
       if (token && user) {
-        pill.textContent = `💰 ${user.balance ?? 0}`;
+        const suffix = lang === "en" ? "ETB" : "Birr";
+        pill.textContent = `💰 ${Number(user.balance ?? 0).toFixed(2)} ${suffix}`;
         pill.classList.remove("hidden");
         logoutBtn.classList.remove("hidden");
       } else {
@@ -371,8 +428,12 @@
       $("screen-game").classList.toggle("hidden", name !== "game");
 
       if (name === "home" && user) {
-        $("welcome-title").textContent = `ሰላም ${user.name || user.phone || "ተጫዋች"}`;
-        $("user-meta").textContent = `ስልክ: ${user.phone || "-"} • ID: ${user.id || "-"}`;
+        $("welcome-title").textContent = lang === "en"
+          ? `Welcome, ${user.name || user.phone || "Player"}`
+          : `ሰላም ${user.name || user.phone || "ተጫዋች"}`;
+        $("user-meta").textContent = lang === "en"
+          ? `Phone: ${user.phone || "-"} • ID: ${user.id || "-"}`
+          : `ስልክ: ${user.phone || "-"} • ID: ${user.id || "-"}`;
         renderHeader();
       }
     }
@@ -386,6 +447,24 @@
         throw new Error(data.error || data.message || `HTTP ${res.status}`);
       }
       return data;
+    }
+
+    function cleanUrlAuthParams() {
+      try {
+        const url = new URL(window.location.href);
+        let changed = false;
+        if (url.searchParams.has("token")) {
+          url.searchParams.delete("token");
+          changed = true;
+        }
+        if (url.searchParams.has("phone")) {
+          url.searchParams.delete("phone");
+          changed = true;
+        }
+        if (changed) {
+          window.history.replaceState({}, "", url.toString());
+        }
+      } catch (_) {}
     }
 
     function generateCard() {
@@ -436,18 +515,21 @@
         token = urlToken;
         localStorage.setItem(STORAGE_TOKEN_KEY, token);
       }
+      cleanUrlAuthParams();
 
-      // 1) Token ካለ በBackend (/api/me) በማረጋገጥ ብቻ አስገባ
+      // 1) Token ካለ በWorker (/api/me) በማረጋገጥ ብቻ አስገባ
       if (token) {
         try {
           const me = await api("/api/me");
           const profile = me.user || me.data;
-          if (profile) {
-            setSession(token, profile);
-            return true;
-          }
-        } catch (_) {
+          if (!profile) throw new Error("የተጠቃሚ መረጃ አልተመለሰም");
+
+          const balanceBirr = Number(me.balance_santim ?? profile.balance_santim ?? 0) / 100;
+          setSession(token, { ...profile, balance: balanceBirr });
+          return true;
+        } catch (err) {
           setSession("", null);
+          $("auth-status").textContent = "እንደገና ይግቡ። " + err.message;
         }
       }
 
@@ -461,17 +543,16 @@
             body: JSON.stringify({ initData, user: tgUser, phone: urlPhone })
           });
           if (res.token && res.user) {
-            setSession(res.token, res.user);
+            const balanceBirr = Number(res.balance_santim ?? res.user.balance_santim ?? 0) / 100;
+            setSession(res.token, { ...res.user, balance: balanceBirr });
             return true;
           }
         } catch (_) {}
       }
 
-      // 3) ምንም የተረጋገጠ መግቢያ ከሌለ ፎርሙ ይታያል
-      if (urlPhone) {
+      if (urlPhone && $("auth-phone")) {
         $("auth-phone").value = urlPhone;
       }
-      setSession("", null);
       return false;
     }
 
@@ -479,42 +560,35 @@
       authMode = "register";
       $("tab-register").classList.add("active");
       $("tab-login").classList.remove("active");
-      $("auth-name").classList.remove("hidden");
-      $("auth-name").required = true;
-      $("auth-submit").textContent = "ተመዝግበህ ግባ";
+      applyLanguage();
     });
 
     $("tab-login").addEventListener("click", () => {
       authMode = "login";
       $("tab-login").classList.add("active");
       $("tab-register").classList.remove("active");
-      $("auth-name").classList.add("hidden");
-      $("auth-name").required = false;
-      $("auth-submit").textContent = "ግባ";
+      applyLanguage();
     });
 
     $("form-auth").addEventListener("submit", async (e) => {
       e.preventDefault();
       const phone = $("auth-phone").value.trim();
       const password = $("auth-password").value;
-      const name = $("auth-name").value.trim();
       const endpoint = authMode === "register" ? "/api/register" : "/api/login";
 
       try {
-        $("auth-status").textContent = "በመጠበቅ ላይ...";
-        const payload = authMode === "register"
-          ? { name, phone, password }
-          : { phone, password };
+        $("auth-status").textContent = lang === "en" ? "Please wait..." : "በመጠበቅ ላይ...";
         const res = await api(endpoint, {
           method: "POST",
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ phone, password })
         });
         if (!res.token || !res.user) {
           throw new Error("የተረጋገጠ መግቢያ አልተመለሰም");
         }
-        setSession(res.token, res.user);
+        const balanceBirr = Number(res.balance_santim ?? res.user.balance_santim ?? 0) / 100;
+        setSession(res.token, { ...res.user, balance: balanceBirr });
         showScreen("home");
-        toast("ተሳክቷል!");
+        toast(lang === "en" ? "Signed in!" : "ተሳክቷል!");
       } catch (err) {
         $("auth-status").textContent = err.message;
       }
@@ -527,7 +601,10 @@
 
     $("btn-lang").addEventListener("click", () => {
       lang = lang === "am" ? "en" : "am";
-      $("btn-lang").textContent = lang === "am" ? "EN" : "AM";
+      applyLanguage();
+      if (! $("screen-home").classList.contains("hidden")) {
+        showScreen("home");
+      }
     });
 
     $("btn-refresh-me").addEventListener("click", async () => {
@@ -535,9 +612,10 @@
         const res = await api("/api/me");
         const profile = res.user || res.data;
         if (!profile) throw new Error("ተጠቃሚ አልተገኘም");
-        setSession(token, profile);
+        const balanceBirr = Number(res.balance_santim ?? profile.balance_santim ?? 0) / 100;
+        setSession(token, { ...profile, balance: balanceBirr });
         showScreen("home");
-        toast("ባላንስ ታድሷል");
+        toast(lang === "en" ? "Balance updated" : "ባላንስ ታድሷል");
       } catch (err) {
         $("home-status").textContent = err.message;
       }
@@ -570,6 +648,7 @@
     });
 
     window.addEventListener("DOMContentLoaded", async () => {
+      applyLanguage();
       const tg = window.Telegram?.WebApp;
       if (tg) {
         tg.ready();
