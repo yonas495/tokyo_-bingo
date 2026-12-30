@@ -149,13 +149,13 @@
           <div id="called-label" style="font-size:20px;font-weight:800;">-</div>
         </div>
         <div id="called-ball" class="called-ball">--</div>
-        <div style="display:flex;gap:8px;">
-          <button id="btn-call-next" class="btn small" type="button">ቀጣይ ቁጥር</button>
-          <button id="btn-bingo" class="btn small secondary" type="button">BINGO!</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-back-home" class="btn small secondary" type="button">Lobby</button>
+          <button id="btn-bingo" class="btn small" type="button">BINGO!</button>
         </div>
       </div>
       <div id="board" class="grid-5x5"></div>
-      <div id="game-status" class="status">የካርድ ማሳያ ሙከራ፤ ቀጣይ ከBackend ጋር ይገናኛል።</div>
+      <div id="game-status" class="status">በመጠባበቅ ላይ...</div>
     </section>
   </main>
 
@@ -177,8 +177,11 @@
     let user = JSON.parse(localStorage.getItem(STORAGE_USER_KEY) || "null");
     let authMode = "register";
     let lang = "am";
+    let activeGame = null;
     let boardNumbers = [];
     let marked = new Set(["2,2"]);
+    let lastCalled = null;
+    let pollTimer = null;
     let audioCtx = null;
 
     const $ = (id) => document.getElementById(id);
@@ -188,7 +191,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
     function playTone(freq = 660, duration = 0.14) {
@@ -228,12 +231,21 @@
       }
     }
 
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
     function showScreen(name) {
       if ((name === "home" || name === "game") && (!token || !user)) name = "auth";
       $("screen-auth").classList.toggle("hidden", name !== "auth");
       $("screen-home").classList.toggle("hidden", name !== "home");
       $("screen-game").classList.toggle("hidden", name !== "game");
+
       if (name === "home" && user) {
+        stopPolling();
         $("welcome-title").textContent = `${lang === "am" ? "ሰላም" : "Welcome"} ${user.name || user.phone || ""}`;
         $("user-meta").textContent = `Phone: ${user.phone || "-"} • ID: ${user.id || "-"}`;
         renderHeader();
@@ -251,22 +263,17 @@
       return data;
     }
 
-    function generateCard() {
-      const cols = [[1, 15], [16, 30], [31, 45], [46, 60], [61, 75]];
-      const grid = Array.from({ length: 5 }, () => Array(5).fill(0));
-      for (let c = 0; c < 5; c++) {
-        const [min, max] = cols[c];
-        const pool = [];
-        for (let n = min; n <= max; n++) pool.push(n);
-        pool.sort(() => Math.random() - 0.5);
-        for (let r = 0; r < 5; r++) grid[r][c] = (r === 2 && c === 2) ? "FREE" : pool[r];
-      }
-      return grid;
+    function normalizeCard(card) {
+      if (!Array.isArray(card) || card.length !== 5) return [];
+      return card.map((row, r) =>
+        row.map((val, c) => (r === 2 && c === 2 ? "FREE" : val))
+      );
     }
 
     function renderBoard() {
       const el = $("board");
       el.innerHTML = "";
+      if (!boardNumbers.length) return;
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
           const val = boardNumbers[r][c];
@@ -277,7 +284,8 @@
           btn.textContent = val;
           btn.addEventListener("click", () => {
             if (val === "FREE") return;
-            if (marked.has(key)) marked.delete(key); else marked.add(key);
+            if (marked.has(key)) marked.delete(key);
+            else marked.add(key);
             playTone(marked.has(key) ? 740 : 420, 0.08);
             renderBoard();
           });
@@ -286,14 +294,44 @@
       }
     }
 
+    function applyGameState(game, card) {
+      activeGame = game;
+      if (card) {
+        boardNumbers = normalizeCard(card);
+        renderBoard();
+      }
+      const called = JSON.parse(game?.called_numbers || "[]");
+      const n = called.length ? called[called.length - 1] : null;
+      if (n) {
+        const prefix = n <= 15 ? "B" : n <= 30 ? "I" : n <= 45 ? "N" : n <= 60 ? "G" : "O";
+        $("called-ball").textContent = n;
+        $("called-label").textContent = `${prefix}-${n}`;
+        if (lastCalled !== n) {
+          lastCalled = n;
+          playTone(580 + (n % 12) * 35, 0.14);
+        }
+      } else {
+        $("called-ball").textContent = "--";
+        $("called-label").textContent = "-";
+      }
+      const potBirr = (Number(game?.pot_santim || 0) / 100).toFixed(2);
+      const stakeBirr = (Number(game?.stake_santim || 0) / 100).toFixed(2);
+      $("game-status").textContent = `Status: ${game?.status || "-"} • Stake: ${stakeBirr} Birr • Pot: ${potBirr} Birr`;
+    }
+
+    async function syncActiveGame() {
+      const data = await api("/api/games/active");
+      applyGameState(data.game, data.card);
+      return data;
+    }
+
     async function tryAutoLogin() {
       if (!token) return false;
       try {
         const me = await api("/api/me");
         const profile = me.user || me.data;
         if (!profile) throw new Error("No user returned");
-        const balanceBirr = Number(me.balance_santim ?? 0) / 100;
-        setSession(token, { ...profile, balance: balanceBirr });
+        setSession(token, { ...profile, balance: Number(me.balance_santim ?? 0) / 100 });
         return true;
       } catch (err) {
         setSession("", null);
@@ -325,8 +363,7 @@
         $("auth-status").textContent = "በመጠበቅ ላይ...";
         const res = await api(endpoint, { method: "POST", body: JSON.stringify({ phone, password }) });
         if (!res.token || !res.user) throw new Error("Invalid auth response");
-        const balanceBirr = Number(res.balance_santim ?? 0) / 100;
-        setSession(res.token, { ...res.user, balance: balanceBirr });
+        setSession(res.token, { ...res.user, balance: Number(res.balance_santim ?? 0) / 100 });
         showScreen("home");
         toast("ተሳክቷል!");
       } catch (err) {
@@ -334,7 +371,11 @@
       }
     });
 
-    $("btn-logout").addEventListener("click", () => { setSession("", null); showScreen("auth"); });
+    $("btn-logout").addEventListener("click", () => {
+      stopPolling();
+      setSession("", null);
+      showScreen("auth");
+    });
 
     $("btn-lang").addEventListener("click", () => {
       lang = lang === "am" ? "en" : "am";
@@ -363,23 +404,39 @@
 
     $("btn-sound-test").addEventListener("click", () => playTone(880, 0.18));
 
-    $("btn-new-game").addEventListener("click", () => {
+    $("btn-new-game").addEventListener("click", async () => {
       if (!token || !user) return showScreen("auth");
-      boardNumbers = generateCard();
-      marked = new Set(["2,2"]);
-      renderBoard();
-      showScreen("game");
+      try {
+        $("home-status").textContent = "ጨዋታ በመቀላቀል ላይ...";
+        const active = await syncActiveGame();
+        const joined = await api(`/api/games/${active.game.id}/join`, { method: "POST" });
+        setSession(token, { ...user, balance: Number(joined.balance_santim ?? 0) / 100 });
+        marked = new Set(["2,2"]);
+        lastCalled = null;
+        applyGameState(active.game, joined.card);
+        showScreen("game");
+        stopPolling();
+        pollTimer = setInterval(() => syncActiveGame().catch(() => {}), 3000);
+      } catch (err) {
+        $("home-status").textContent = err.message;
+        toast(err.message);
+      }
     });
 
-    $("btn-call-next").addEventListener("click", () => {
-      const n = Math.floor(Math.random() * 75) + 1;
-      const prefix = n <= 15 ? "B" : n <= 30 ? "I" : n <= 45 ? "N" : n <= 60 ? "G" : "O";
-      $("called-ball").textContent = n;
-      $("called-label").textContent = `${prefix}-${n}`;
-      playTone(580 + (n % 12) * 35, 0.14);
-    });
+    $("btn-back-home").addEventListener("click", () => showScreen("home"));
 
-    $("btn-bingo").addEventListener("click", () => { playTone(980, 0.35); toast("BINGO! ተልኳል"); });
+    $("btn-bingo").addEventListener("click", async () => {
+      if (!activeGame?.id) return;
+      try {
+        const res = await api(`/api/games/${activeGame.id}/bingo`, { method: "POST" });
+        playTone(980, 0.35);
+        setSession(token, { ...user, balance: Number(res.balance_santim ?? 0) / 100 });
+        toast(`BINGO! አሸንፈሃል (+${(Number(res.pot_santim || 0) / 100).toFixed(2)} Birr)`);
+        await syncActiveGame();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
 
     window.addEventListener("DOMContentLoaded", async () => {
       const tg = window.Telegram?.WebApp;
