@@ -7,442 +7,579 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0c0d10;
-      --card: #16181f;
-      --card-2: #1f232d;
-      --accent: #e11d48;
-      --accent-2: #f59e0b;
+      --bg: #090a0d;
+      --panel: #12141a;
+      --panel-2: #1a1d26;
+      --crimson: #e11d48;
+      --crimson-glow: rgba(225, 29, 72, 0.35);
+      --gold: #f59e0b;
+      --ok: #10b981;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --ok: #10b981;
       --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px;
     }
     .hidden { display: none !important; }
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(12, 13, 16, 0.92);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: rgba(9, 10, 13, 0.92); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
-    .brand-badge {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-weight: 900; color: #fff;
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; }
+    .badge {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--crimson), #9f1239);
+      display: grid; place-items: center; font-size: 13px;
     }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
     .pill {
-      background: var(--card-2); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .pill.bal { border-color: rgba(225,29,72,0.45); display: flex; align-items: center; gap: 6px; }
+    .pill.bal .plus { color: var(--crimson); font-size: 15px; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 12px;
+    }
+    .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--crimson);
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+    }
+    .bal-box { text-align: center; padding: 10px 4px; }
+    .bal-big { font-size: 36px; font-weight: 900; letter-spacing: -0.5px; }
+    .bal-big span { font-size: 16px; color: var(--crimson); }
+    .three-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .mini-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 8px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 700;
+    }
+    .mini-card .ico { font-size: 20px; display: block; margin-bottom: 6px; }
+    .btn-play {
+      width: 100%; border: 0; border-radius: 16px; padding: 15px;
+      background: linear-gradient(135deg, #f43f5e, var(--crimson));
+      color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 10px 28px var(--crimson-glow);
     }
     .btn {
-      border: 0; border-radius: 12px; padding: 11px 14px;
-      font-weight: 700; cursor: pointer; color: #fff; background: var(--accent); font-size: 14px;
+      border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 800;
+      cursor: pointer; color: #fff; background: var(--crimson); font-size: 13px;
     }
-    .btn.secondary { background: var(--card-2); border: 1px solid var(--border); }
-    .btn.small { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
-    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; margin-bottom: 14px;
-    }
-    .auth-hero { text-align: center; padding: 8px 0 14px; }
-    .auth-logo {
-      width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 18px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-size: 24px; font-weight: 900;
-    }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .tab {
-      padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--muted); font-weight: 700; cursor: pointer;
-    }
-    .tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .btn.sec { background: var(--panel-2); border: 1px solid var(--border); }
     .field {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--card-2);
-      color: var(--text); margin-bottom: 10px; font-size: 14px;
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); margin-bottom: 10px; font-size: 14px;
     }
-    .grid-5x5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(14, 16, 22, 0.96); border-top: 1px solid var(--border); padding: 6px 4px;
+    }
+    .nav-btn {
+      background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px;
+    }
+    .nav-btn.active { color: #fff; }
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: #fff; color: #0f172a; border-radius: 14px; overflow: hidden; margin-bottom: 12px;
+      text-align: center; font-weight: 900;
+    }
+    .stats-strip > div { padding: 8px 6px; border-right: 1px solid #e2e8f0; }
+    .stats-strip > div:last-child { border-right: 0; }
+    .stats-strip small { display: block; font-size: 10px; color: #64748b; }
+    .room-layout { display: grid; grid-template-columns: 155px 1fr; gap: 10px; }
+    @media (max-width: 560px) { .room-layout { grid-template-columns: 1fr; } }
+    .master-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .m-head { font-size: 10px; font-weight: 900; text-align: center; color: var(--crimson); padding: 2px; }
+    .m-cell {
+      font-size: 10px; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 5px;
+      background: var(--panel-2); color: var(--muted);
+    }
+    .m-cell.hit { background: var(--crimson); color: #fff; }
+    .last-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .l-pill {
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 900;
+      background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .l-pill.main { background: var(--crimson); border-color: transparent; }
+    .grid-5x5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
     .cell {
-      aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-weight: 800; font-size: 16px;
+      aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: #fff; font-weight: 800; font-size: 14px;
       display: grid; place-items: center; cursor: pointer;
     }
-    .cell.marked { background: var(--ok); color: #06281d; border-color: transparent; }
-    .cell.free { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
-    .called-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .called-ball {
-      width: 68px; height: 68px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-size: 24px; font-weight: 900;
+    .cell.marked { background: var(--ok); color: #052e16; border-color: transparent; }
+    .cell.free { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+    .btn-bingo {
+      width: 100%; border: 0; border-radius: 12px; padding: 12px; font-weight: 900; cursor: pointer;
+      color: #fff; background: linear-gradient(90deg, var(--gold), var(--crimson));
     }
-    .status { font-size: 13px; color: var(--muted); margin-top: 8px; word-break: break-word; }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 640px; background: var(--panel); border-top-left-radius: 24px;
+      border-top-right-radius: 24px; padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow: auto;
+    }
+    .lines-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 6px; }
+    .mini-5 i { aspect-ratio: 1; display: block; border-radius: 3px; background: var(--panel-2); }
+    .mini-5 i.on { background: var(--crimson); }
     .toast {
-      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-      background: #111827; border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 99;
+      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90;
+      background: #111827; border: 1px solid rgba(255,255,255,0.2); color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
     }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">TB</div>
+      <div class="badge">TB</div>
       <span>TOKYO BINGO</span>
     </div>
-    <div class="top-actions">
-      <button id="btn-lang" class="pill btn small secondary" type="button">EN</button>
-      <div id="balance-pill" class="pill hidden">💰 0</div>
-      <button id="btn-logout" class="pill btn small secondary hidden" type="button">ውጣ</button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="btn-lang" class="pill" type="button">EN</button>
+      <button id="btn-top-bal" class="pill bal hidden" type="button">
+        <span id="top-bal-text">0.00 Birr</span><span class="plus">+</span>
+      </button>
+      <button id="btn-logout" class="pill hidden" type="button">ውጣ</button>
     </div>
   </header>
 
-  <main class="container">
+  <main class="wrap">
+    <!-- Auth -->
     <section id="screen-auth" class="card hidden">
-      <div class="auth-hero">
-        <div class="auth-logo">TB</div>
-        <h2 style="margin:0 0 6px;">TOKYO BINGO</h2>
-        <div id="auth-subtitle" style="color:var(--muted);font-size:14px;">በስልክ ቁጥር ይመዝገቡ ወይም ይግቡ</div>
-      </div>
-      <div class="tabs">
-        <button id="tab-register" class="tab active" type="button">መዝገብ (Register)</button>
-        <button id="tab-login" class="tab" type="button">መግቢያ (Login)</button>
+      <h2 style="margin:0 0 6px;text-align:center;">TOKYO BINGO</h2>
+      <div class="note" style="text-align:center;margin-bottom:12px;">በስልክ ቁጥር ይመዝገቡ ወይም ይግቡ</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button id="tab-reg" class="btn" type="button">መዝገብ</button>
+        <button id="tab-log" class="btn sec" type="button">መግቢያ</button>
       </div>
       <form id="form-auth">
-        <input id="auth-phone" class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx ወይም +2519xxxxxxxx" required />
-        <input id="auth-password" class="field" type="password" autocomplete="current-password" placeholder="ፓስወርድ (8–128 ቁምፊ)" minlength="8" maxlength="128" required />
-        <button id="auth-submit" class="btn" style="width:100%;" type="submit">ተመዝግበህ ግባ</button>
+        <input id="auth-phone" class="field" type="tel" placeholder="09xxxxxxxx ወይም +2519xxxxxxxx" required />
+        <input id="auth-pass" class="field" type="password" placeholder="ፓስወርድ (ቢያንስ 8)" minlength="8" required />
+        <button id="auth-submit" class="btn-play" type="submit">ተመዝግበህ ግባ</button>
       </form>
-      <div id="auth-status" class="status"></div>
+      <div id="auth-status" class="note" style="margin-top:8px;"></div>
     </section>
 
-    <section id="screen-home" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div>
-          <h2 id="welcome-title" style="margin:0 0 4px;">እንኳን ደህና መጡ</h2>
-          <div id="user-meta" style="color:var(--muted);font-size:13px;"></div>
+    <!-- Lobby -->
+    <section id="screen-lobby" class="hidden">
+      <div class="card profile-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="avatar" class="avatar">Y</div>
+          <div>
+            <div class="note">እንኳን ደህና መጡ</div>
+            <div id="lobby-name" style="font-weight:900;font-size:17px;">Yonas</div>
+          </div>
         </div>
-        <button id="btn-new-game" class="btn" type="button">🎮 ጨዋታ ጀምር</button>
+        <button id="btn-refresh" class="pill" type="button">ባላንስ አድስ</button>
       </div>
-      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-        <button id="btn-refresh-me" class="btn secondary small" type="button">ባላንስ አድስ</button>
-        <button id="btn-sound-test" class="btn secondary small" type="button">🔊 ድምጽ ሞክር</button>
+
+      <div class="card bal-box">
+        <div class="note">ያለዎት ባላንስ</div>
+        <div id="lobby-bal" class="bal-big">0.00 <span>Birr</span></div>
+        <div class="three-cards">
+          <div class="mini-card"><span class="ico">💵</span>መወራረጃ ይምረጡ</div>
+          <div class="mini-card"><span class="ico">🃏</span>እስከ 2 ካርድ</div>
+          <div class="mini-card"><span class="ico">🏆</span>BINGO! ይበሉ</div>
+        </div>
+        <button id="btn-play" class="btn-play" type="button">Play Bingo (ጨዋታ ጀምር)</button>
+        <div id="lobby-status" class="note" style="margin-top:8px;"></div>
       </div>
-      <div id="home-status" class="status"></div>
     </section>
 
-    <section id="screen-game" class="card hidden">
-      <div class="called-box">
-        <div>
-          <div style="color:var(--muted);font-size:12px;">የተጠራ ቁጥር</div>
-          <div id="called-label" style="font-size:20px;font-weight:800;">-</div>
+    <!-- Game Room -->
+    <section id="screen-room" class="hidden">
+      <div class="stats-strip">
+        <div><small>ደረጃ</small><span id="st-pot">0 Birr</span></div>
+        <div><small>የተጠራ</small><span id="st-count">0 / 75</span></div>
+        <div><small>LAST #</small><span id="st-last">-</span></div>
+      </div>
+      <div class="room-layout">
+        <div class="card" style="padding:10px;">
+          <div id="master-board" class="master-grid"></div>
         </div>
-        <div id="called-ball" class="called-ball">--</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btn-back-home" class="btn small secondary" type="button">Lobby</button>
-          <button id="btn-bingo" class="btn small" type="button">BINGO!</button>
+        <div>
+          <div class="card" style="padding:12px;">
+            <div class="note" style="margin-bottom:6px;">Last Called • LIVE</div>
+            <div id="last-pills" class="last-pills"></div>
+            <div id="player-card" class="grid-5x5"></div>
+            <button id="btn-bingo" class="btn-bingo" type="button">🏆 BINGO!</button>
+            <div id="room-status" class="note" style="margin-top:8px;"></div>
+          </div>
         </div>
       </div>
-      <div id="board" class="grid-5x5"></div>
-      <div id="game-status" class="status">በመጠባበቅ ላይ...</div>
+      <button id="btn-leave" class="btn sec" style="width:100%;" type="button">← Leave Room (ከጨዋታ ውጣ)</button>
+    </section>
+
+    <!-- Transfer View -->
+    <section id="screen-transfer" class="card hidden">
+      <h3 style="margin:0 0 10px;">⇄ ገንዘብ ማስተላለፊያ (ቴሌብር)</h3>
+      <div class="card" style="background:var(--panel-2);padding:12px;text-align:center;">
+        Balance: <strong id="tr-bal">0.00 Birr</strong>
+      </div>
+      <input id="tr-phone" class="field" type="tel" placeholder="Recipient Phone (09xxxxxxxx)" />
+      <input id="tr-amount" class="field" type="number" min="50" placeholder="Amount (Min 50 Birr)" />
+      <button id="btn-send-tr" class="btn-play" type="button">ላክ (Send)</button>
+      <div id="tr-status" class="note" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- Leaders View -->
+    <section id="screen-leaders" class="card hidden">
+      <h3 style="margin:0 0 10px;">🏆 Leaders</h3>
+      <div id="leaders-list" class="note">በመጫን ላይ...</div>
     </section>
   </main>
+
+  <!-- Wallet Modal (Telebirr Only: 0941084017 Yonas) -->
+  <div id="modal-wallet" class="modal-bg hidden">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;">ቦርሳ (Wallet) — ቴሌብር ብቻ</h3>
+          <div id="wallet-bal" class="note">Balance: 0.00 Birr</div>
+        </div>
+        <button id="close-wallet" class="pill" type="button">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button id="wtab-dep" class="btn" type="button">Deposit</button>
+        <button id="wtab-wd" class="btn sec" type="button">Withdraw</button>
+      </div>
+      <div class="card" style="background:var(--panel-2);padding:12px;margin-bottom:10px;">
+        <div style="font-weight:900;color:#fca5a5;">Telebirr (ብቸኛ የክፍያ መንገድ)</div>
+        <div class="note">ስልክ: <strong>0941084017</strong> • ስም: <strong>Yonas</strong></div>
+      </div>
+      <div id="dep-box">
+        <input id="dep-amount" class="field" type="number" min="10" placeholder="Amount (Birr)" />
+        <input id="dep-phone" class="field" type="tel" placeholder="የላኩበት ቴሌብር ስልክ (09xxxxxxxx)" />
+        <input id="dep-ref" class="field" type="text" placeholder="Transaction ID / Ref" />
+        <button id="btn-dep-submit" class="btn-play" type="button">Deposit ጥያቄ ላክ</button>
+      </div>
+      <div id="wd-box" class="hidden">
+        <input id="wd-amount" class="field" type="number" min="150" placeholder="Amount (Min 150 Birr)" />
+        <input id="wd-phone" class="field" type="tel" placeholder="የሚቀበሉበት ቴሌብር ስልክ (09xxxxxxxx)" />
+        <button id="btn-wd-submit" class="btn-play" type="button">ገንዘብ ወጪ ጠይቅ</button>
+      </div>
+      <div id="wallet-status" class="note" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="modal-bg hidden">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">የማሸነፊያ መስመሮች (Winning Lines)</h3>
+        <button id="close-rules" class="pill" type="button">✕</button>
+      </div>
+      <div id="lines-grid" class="lines-grid"></div>
+      <button id="btn-got-it" class="btn-play" style="margin-top:12px;" type="button">ገባኝ! (Got It)</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="withdraw" type="button">💵<span>Withdraw</span></button>
+    <button class="nav-btn" data-nav="deposit" type="button">👛<span>Deposit</span></button>
+    <button class="nav-btn" data-nav="transfer" type="button">⇄<span>Transfer</span></button>
+    <button class="nav-btn" data-nav="leaders" type="button">🏆<span>Leaders</span></button>
+    <button class="nav-btn" data-nav="rules" type="button">?<span>Rules</span></button>
+  </nav>
 
   <div id="toast" class="toast hidden"></div>
 
   <script>
     const API_BASE = "https://tokyo-bingo-api.yonaszena996.workers.dev";
-    const STORAGE_TOKEN_KEY = "tokyo_bingo_token";
-    const STORAGE_USER_KEY = "tokyo_bingo_user";
+    const TOKEN_KEY = "tokyo_bingo_token";
+    const USER_KEY = "tokyo_bingo_user";
 
     const params = new URLSearchParams(window.location.search);
     const urlToken = params.get("token");
     if (urlToken) {
-      localStorage.setItem(STORAGE_TOKEN_KEY, urlToken);
+      localStorage.setItem(TOKEN_KEY, urlToken);
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    let token = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
-    let user = JSON.parse(localStorage.getItem(STORAGE_USER_KEY) || "null");
+    let token = localStorage.getItem(TOKEN_KEY) || "";
+    let user = JSON.parse(localStorage.getItem(USER_KEY) || "null");
     let authMode = "register";
-    let lang = "am";
     let activeGame = null;
-    let boardNumbers = [];
+    let board = [];
     let marked = new Set(["2,2"]);
-    let lastCalled = null;
-    let pollTimer = null;
-    let audioCtx = null;
+    let poll = null;
 
     const $ = (id) => document.getElementById(id);
-
-    function toast(msg) {
+    const toast = (m) => {
       const el = $("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
+      el.textContent = m; el.classList.remove("hidden");
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+    };
+
+    function setSession(t, u) {
+      token = t || ""; user = u || null;
+      if (token) localStorage.setItem(TOKEN_KEY, token); else localStorage.removeItem(TOKEN_KEY);
+      if (user) localStorage.setItem(USER_KEY, JSON.stringify(user)); else localStorage.removeItem(USER_KEY);
+      renderBal();
     }
 
-    function playTone(freq = 660, duration = 0.14) {
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
+    function renderBal() {
+      const bal = Number(user?.balance ?? 0).toFixed(2);
+      $("top-bal-text").textContent = `${bal} Birr`;
+      $("lobby-bal").innerHTML = `${bal} <span>Birr</span>`;
+      $("wallet-bal").textContent = `Balance: ${bal} Birr`;
+      $("tr-bal").textContent = `${bal} Birr`;
+      const logged = !!(token && user);
+      $("btn-top-bal").classList.toggle("hidden", !logged);
+      $("btn-logout").classList.toggle("hidden", !logged);
     }
 
-    function setSession(newToken, newUser) {
-      token = newToken || "";
-      user = newUser || null;
-      if (token) localStorage.setItem(STORAGE_TOKEN_KEY, token);
-      else localStorage.removeItem(STORAGE_TOKEN_KEY);
-      if (user) localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(user));
-      else localStorage.removeItem(STORAGE_USER_KEY);
-      renderHeader();
-    }
-
-    function renderHeader() {
-      const pill = $("balance-pill");
-      const logoutBtn = $("btn-logout");
-      if (token && user) {
-        pill.textContent = `💰 ${Number(user.balance ?? 0).toFixed(2)} Birr`;
-        pill.classList.remove("hidden");
-        logoutBtn.classList.remove("hidden");
-      } else {
-        pill.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-      }
-    }
-
-    function stopPolling() {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    }
-
-    function showScreen(name) {
-      if ((name === "home" || name === "game") && (!token || !user)) name = "auth";
-      $("screen-auth").classList.toggle("hidden", name !== "auth");
-      $("screen-home").classList.toggle("hidden", name !== "home");
-      $("screen-game").classList.toggle("hidden", name !== "game");
-
-      if (name === "home" && user) {
-        stopPolling();
-        $("welcome-title").textContent = `${lang === "am" ? "ሰላም" : "Welcome"} ${user.name || user.phone || ""}`;
-        $("user-meta").textContent = `Phone: ${user.phone || "-"} • ID: ${user.id || "-"}`;
-        renderHeader();
-      }
-    }
-
-    async function api(path, options = {}) {
-      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      const res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) {
-        throw new Error(data.error || data.message || `HTTP ${res.status}`);
-      }
+      if (!res.ok || data.success === false) throw new Error(data.error || `HTTP ${res.status}`);
       return data;
     }
 
-    function normalizeCard(card) {
-      if (!Array.isArray(card) || card.length !== 5) return [];
-      return card.map((row, r) =>
-        row.map((val, c) => (r === 2 && c === 2 ? "FREE" : val))
-      );
+    function showView(view) {
+      if (view !== "auth" && (!token || !user)) view = "auth";
+      if (view !== "room" && poll) { clearInterval(poll); poll = null; }
+      for (const id of ["screen-auth", "screen-lobby", "screen-room", "screen-transfer", "screen-leaders"]) {
+        $(id).classList.add("hidden");
+      }
+      if (view === "auth") $("screen-auth").classList.remove("hidden");
+      if (view === "lobby") {
+        $("screen-lobby").classList.remove("hidden");
+        const label = user.name || user.phone || "Yonas";
+        $("lobby-name").textContent = label;
+        $("avatar").textContent = String(label)[0].toUpperCase();
+        renderBal();
+      }
+      if (view === "room") $("screen-room").classList.remove("hidden");
+      if (view === "transfer") { $("screen-transfer").classList.remove("hidden"); renderBal(); }
+      if (view === "leaders") { $("screen-leaders").classList.remove("hidden"); loadLeaders(); }
     }
 
-    function renderBoard() {
-      const el = $("board");
+    function renderWinningLines() {
+      const patterns = [
+        { title: "አግድም (Horizontal)", cells: [10,11,12,13,14] },
+        { title: "ቀጥታ (Vertical)", cells: [2,7,12,17,22] },
+        { title: "ሰያፍ (Diagonal)", cells: [0,6,12,18,24] },
+        { title: "4 ማዕዘን (Corners)", cells: [0,4,20,24] }
+      ];
+      $("lines-grid").innerHTML = patterns.map((p) => {
+        const set = new Set(p.cells);
+        const grid = Array.from({ length: 25 }, (_, i) => `<i class="${set.has(i) ? "on" : ""}"></i>`).join("");
+        return `<div class="card" style="padding:10px;margin:0;"><div class="note" style="color:#fff;font-weight:800;">${p.title}</div><div class="mini-5">${grid}</div></div>`;
+      }).join("");
+    }
+
+    function renderMaster(called) {
+      const set = new Set(called);
+      const heads = ["B","I","N","G","O"].map((h) => `<div class="m-head">${h}</div>`).join("");
+      const cells = [];
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 5; c++) {
+          const n = c * 15 + r + 1;
+          cells.push(`<div class="m-cell ${set.has(n) ? "hit" : ""}">${n}</div>`);
+        }
+      }
+      $("master-board").innerHTML = heads + cells.join("");
+    }
+
+    function renderCard() {
+      if (!board.length) return;
+      const el = $("player-card");
       el.innerHTML = "";
-      if (!boardNumbers.length) return;
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
-          const val = boardNumbers[r][c];
+          const v = board[r][c];
+          const isFree = r === 2 && c === 2;
           const key = `${r},${c}`;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cell" + (val === "FREE" ? " free marked" : marked.has(key) ? " marked" : "");
-          btn.textContent = val;
-          btn.addEventListener("click", () => {
-            if (val === "FREE") return;
-            if (marked.has(key)) marked.delete(key);
-            else marked.add(key);
-            playTone(marked.has(key) ? 740 : 420, 0.08);
-            renderBoard();
-          });
-          el.appendChild(btn);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "cell" + (isFree ? " free marked" : marked.has(key) ? " marked" : "");
+          b.textContent = isFree ? "★" : v;
+          b.onclick = () => {
+            if (isFree) return;
+            if (marked.has(key)) marked.delete(key); else marked.add(key);
+            renderCard();
+          };
+          el.appendChild(b);
         }
       }
     }
 
-    function applyGameState(game, card) {
+    function applyGame(game, card) {
       activeGame = game;
-      if (card) {
-        boardNumbers = normalizeCard(card);
-        renderBoard();
-      }
-      const called = JSON.parse(game?.called_numbers || "[]");
-      const n = called.length ? called[called.length - 1] : null;
-      if (n) {
-        const prefix = n <= 15 ? "B" : n <= 30 ? "I" : n <= 45 ? "N" : n <= 60 ? "G" : "O";
-        $("called-ball").textContent = n;
-        $("called-label").textContent = `${prefix}-${n}`;
-        if (lastCalled !== n) {
-          lastCalled = n;
-          playTone(580 + (n % 12) * 35, 0.14);
-        }
-      } else {
-        $("called-ball").textContent = "--";
-        $("called-label").textContent = "-";
-      }
-      const potBirr = (Number(game?.pot_santim || 0) / 100).toFixed(2);
-      const stakeBirr = (Number(game?.stake_santim || 0) / 100).toFixed(2);
-      $("game-status").textContent = `Status: ${game?.status || "-"} • Stake: ${stakeBirr} Birr • Pot: ${potBirr} Birr`;
+      if (card?.length) { board = card; renderCard(); }
+      const called = JSON.parse(game.called_numbers || "[]");
+      renderMaster(called);
+      $("st-pot").textContent = `${(Number(game.pot_santim || 0) / 100).toFixed(0)} Birr`;
+      $("st-count").textContent = `${called.length} / 75`;
+      const last = called.length ? called[called.length - 1] : null;
+      const prefix = (n) => n <= 15 ? "B" : n <= 30 ? "I" : n <= 45 ? "N" : n <= 60 ? "G" : "O";
+      $("st-last").textContent = last ? `${prefix(last)}-${last}` : "-";
+      const recent = called.slice(-4).reverse();
+      $("last-pills").innerHTML = recent.length
+        ? recent.map((n, i) => `<div class="l-pill ${i === 0 ? "main" : ""}">${prefix(n)}${n}</div>`).join("")
+        : `<div class="note">ገና አልተጠራም</div>`;
+      $("room-status").textContent = game.winner_user_id ? "ጨዋታው ተጠናቋል (አሸናፊ ተገኝቷል)" : `Status: ${game.status}`;
     }
 
-    async function syncActiveGame() {
+    async function syncGame() {
       const data = await api("/api/games/active");
-      applyGameState(data.game, data.card);
+      applyGame(data.game, data.card);
       return data;
     }
 
-    async function tryAutoLogin() {
-      if (!token) return false;
+    async function loadLeaders() {
       try {
-        const me = await api("/api/me");
-        const profile = me.user || me.data;
-        if (!profile) throw new Error("No user returned");
-        setSession(token, { ...profile, balance: Number(me.balance_santim ?? 0) / 100 });
-        return true;
-      } catch (err) {
-        setSession("", null);
-        $("auth-status").textContent = "እንደገና ይግቡ። " + err.message;
-        return false;
-      }
+        const res = await api("/api/leaders");
+        $("leaders-list").innerHTML = (res.leaders || [])
+          .map((u, i) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>#${i + 1} ${u.name || u.phone}</span><strong>${(Number(u.balance_santim || 0) / 100).toFixed(2)} Birr</strong></div>`)
+          .join("") || "No data";
+      } catch (e) { $("leaders-list").textContent = e.message; }
     }
 
-    $("tab-register").addEventListener("click", () => {
-      authMode = "register";
-      $("tab-register").classList.add("active");
-      $("tab-login").classList.remove("active");
-      $("auth-submit").textContent = lang === "am" ? "ተመዝግበህ ግባ" : "Register & Enter";
-    });
+    function openWallet(tab) {
+      $("modal-wallet").classList.remove("hidden");
+      const isDep = tab === "deposit";
+      $("dep-box").classList.toggle("hidden", !isDep);
+      $("wd-box").classList.toggle("hidden", isDep);
+      $("wtab-dep").className = isDep ? "btn" : "btn sec";
+      $("wtab-wd").className = !isDep ? "btn" : "btn sec";
+      $("wallet-status").textContent = "";
+    }
 
-    $("tab-login").addEventListener("click", () => {
-      authMode = "login";
-      $("tab-login").classList.add("active");
-      $("tab-register").classList.remove("active");
-      $("auth-submit").textContent = lang === "am" ? "ግባ" : "Login";
-    });
+    $("tab-reg").onclick = () => { authMode = "register"; $("tab-reg").className = "btn"; $("tab-log").className = "btn sec"; $("auth-submit").textContent = "ተመዝግበህ ግባ"; };
+    $("tab-log").onclick = () => { authMode = "login"; $("tab-log").className = "btn"; $("tab-reg").className = "btn sec"; $("auth-submit").textContent = "ግባ"; };
 
-    $("form-auth").addEventListener("submit", async (e) => {
+    $("form-auth").onsubmit = async (e) => {
       e.preventDefault();
-      const phone = $("auth-phone").value.trim();
-      const password = $("auth-password").value;
-      const endpoint = authMode === "register" ? "/api/register" : "/api/login";
       try {
-        $("auth-status").textContent = "በመጠበቅ ላይ...";
-        const res = await api(endpoint, { method: "POST", body: JSON.stringify({ phone, password }) });
-        if (!res.token || !res.user) throw new Error("Invalid auth response");
-        setSession(res.token, { ...res.user, balance: Number(res.balance_santim ?? 0) / 100 });
-        showScreen("home");
-        toast("ተሳክቷል!");
-      } catch (err) {
-        $("auth-status").textContent = err.message;
-      }
-    });
+        const res = await api(authMode === "register" ? "/api/register" : "/api/login", {
+          method: "POST",
+          body: JSON.stringify({ phone: $("auth-phone").value.trim(), password: $("auth-pass").value })
+        });
+        setSession(res.token, { ...res.user, balance: Number(res.balance_santim || 0) / 100 });
+        showView("lobby"); toast("ተሳክቷል!");
+      } catch (err) { $("auth-status").textContent = err.message; }
+    };
 
-    $("btn-logout").addEventListener("click", () => {
-      stopPolling();
-      setSession("", null);
-      showScreen("auth");
-    });
+    $("btn-logout").onclick = () => { setSession("", null); showView("auth"); };
+    $("btn-refresh").onclick = async () => {
+      const me = await api("/api/me");
+      setSession(token, { ...me.user, balance: Number(me.balance_santim || 0) / 100 });
+      showView("lobby"); toast("ታድሷል");
+    };
 
-    $("btn-lang").addEventListener("click", () => {
-      lang = lang === "am" ? "en" : "am";
-      $("btn-lang").textContent = lang === "am" ? "EN" : "AM";
-      $("auth-subtitle").textContent = lang === "am" ? "በስልክ ቁጥር ይመዝገቡ ወይም ይግቡ" : "Register or login with your phone number";
-      $("btn-new-game").textContent = lang === "am" ? "🎮 ጨዋታ ጀምር" : "🎮 Start Game";
-      $("btn-refresh-me").textContent = lang === "am" ? "ባላንስ አድስ" : "Refresh Balance";
-      $("auth-submit").textContent = authMode === "register"
-        ? (lang === "am" ? "ተመዝግበህ ግባ" : "Register & Enter")
-        : (lang === "am" ? "ግባ" : "Login");
-      if (user) showScreen("home");
-    });
-
-    $("btn-refresh-me").addEventListener("click", async () => {
+    $("btn-play").onclick = async () => {
       try {
-        const res = await api("/api/me");
-        const profile = res.user || res.data;
-        if (!profile) throw new Error("User not found");
-        setSession(token, { ...profile, balance: Number(res.balance_santim ?? 0) / 100 });
-        showScreen("home");
-        toast("ባላንስ ታድሷል");
-      } catch (err) {
-        $("home-status").textContent = err.message;
-      }
-    });
-
-    $("btn-sound-test").addEventListener("click", () => playTone(880, 0.18));
-
-    $("btn-new-game").addEventListener("click", async () => {
-      if (!token || !user) return showScreen("auth");
-      try {
-        $("home-status").textContent = "ጨዋታ በመቀላቀል ላይ...";
-        const active = await syncActiveGame();
+        const active = await syncGame();
         const joined = await api(`/api/games/${active.game.id}/join`, { method: "POST" });
-        setSession(token, { ...user, balance: Number(joined.balance_santim ?? 0) / 100 });
+        setSession(token, { ...user, balance: Number(joined.balance_santim || 0) / 100 });
         marked = new Set(["2,2"]);
-        lastCalled = null;
-        applyGameState(active.game, joined.card);
-        showScreen("game");
-        stopPolling();
-        pollTimer = setInterval(() => syncActiveGame().catch(() => {}), 3000);
-      } catch (err) {
-        $("home-status").textContent = err.message;
-        toast(err.message);
-      }
-    });
+        applyGame(active.game, joined.card);
+        showView("room");
+        poll = setInterval(() => syncGame().catch(() => {}), 3000);
+      } catch (err) { $("lobby-status").textContent = err.message; toast(err.message); }
+    };
 
-    $("btn-back-home").addEventListener("click", () => showScreen("home"));
-
-    $("btn-bingo").addEventListener("click", async () => {
+    $("btn-leave").onclick = () => showView("lobby");
+    $("btn-bingo").onclick = async () => {
       if (!activeGame?.id) return;
       try {
         const res = await api(`/api/games/${activeGame.id}/bingo`, { method: "POST" });
-        playTone(980, 0.35);
-        setSession(token, { ...user, balance: Number(res.balance_santim ?? 0) / 100 });
-        toast(`BINGO! አሸንፈሃል (+${(Number(res.pot_santim || 0) / 100).toFixed(2)} Birr)`);
-        await syncActiveGame();
-      } catch (err) {
-        toast(err.message);
-      }
+        setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
+        toast(`BINGO! +${(Number(res.pot_santim || 0) / 100).toFixed(2)} Birr`);
+        await syncGame();
+      } catch (err) { toast(err.message); }
+    };
+
+    $("btn-send-tr").onclick = async () => {
+      try {
+        const res = await api("/api/wallet/transfer", {
+          method: "POST",
+          body: JSON.stringify({
+            recipient_phone: $("tr-phone").value.trim(),
+            amount_santim: Math.round(Number($("tr-amount").value || 0) * 100)
+          })
+        });
+        setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
+        $("tr-status").textContent = "ተላልፏል!"; toast("ተላልፏል!");
+      } catch (err) { $("tr-status").textContent = err.message; }
+    };
+
+    $("btn-dep-submit").onclick = async () => {
+      try {
+        await api("/api/wallet/deposit", {
+          method: "POST",
+          body: JSON.stringify({
+            amount_santim: Math.round(Number($("dep-amount").value || 0) * 100),
+            sender_phone: $("dep-phone").value.trim(),
+            tx_ref: $("dep-ref").value.trim()
+          })
+        });
+        $("wallet-status").textContent = "የቴሌብር Deposit ጥያቄ ተልኳል (በAdmin ይረጋገጣል)።";
+      } catch (err) { $("wallet-status").textContent = err.message; }
+    };
+
+    $("btn-wd-submit").onclick = async () => {
+      try {
+        const res = await api("/api/wallet/withdraw", {
+          method: "POST",
+          body: JSON.stringify({
+            amount_santim: Math.round(Number($("wd-amount").value || 0) * 100),
+            account_phone: $("wd-phone").value.trim()
+          })
+        });
+        setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
+        $("wallet-status").textContent = "የቴሌብር Withdraw ጥያቄ ተልኳል።";
+      } catch (err) { $("wallet-status").textContent = err.message; }
+    };
+
+    $("btn-top-bal").onclick = () => openWallet("deposit");
+    $("close-wallet").onclick = () => $("modal-wallet").classList.add("hidden");
+    $("wtab-dep").onclick = () => openWallet("deposit");
+    $("wtab-wd").onclick = () => openWallet("withdraw");
+    $("close-rules").onclick = () => $("modal-rules").classList.add("hidden");
+    $("btn-got-it").onclick = () => $("modal-rules").classList.add("hidden");
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.onclick = () => {
+        if (!token || !user) return showView("auth");
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const nav = btn.dataset.nav;
+        if (nav === "deposit") return openWallet("deposit");
+        if (nav === "withdraw") return openWallet("withdraw");
+        if (nav === "rules") { renderWinningLines(); return $("modal-rules").classList.remove("hidden"); }
+        showView(nav);
+      };
     });
 
     window.addEventListener("DOMContentLoaded", async () => {
       const tg = window.Telegram?.WebApp;
       if (tg) { tg.ready(); tg.expand(); }
-      const loggedIn = await tryAutoLogin();
-      showScreen(loggedIn ? "home" : "auth");
+      if (!token) return showView("auth");
+      try {
+        const me = await api("/api/me");
+        setSession(token, { ...me.user, balance: Number(me.balance_santim || 0) / 100 });
+        showView("lobby");
+      } catch (_) {
+        setSession("", null); showView("auth");
+      }
     });
   </script>
 </body>
