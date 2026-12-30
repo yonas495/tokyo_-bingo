@@ -242,12 +242,12 @@
   </header>
 
   <main class="container">
-    <!-- Auth Screen: በTelegram token/contact ሲኖር በራስ-ሰር ይደበቃል -->
+    <!-- Auth Screen: የተረጋገጠ መግቢያ ከሌለ ብቻ ይታያል -->
     <section id="screen-auth" class="card hidden">
       <div class="auth-hero">
         <div class="auth-logo">TB</div>
         <h2 style="margin:0 0 6px;">TOKYO BINGO</h2>
-        <div style="color:var(--muted);font-size:14px;">የመዝገብ ወይም በስልክ ቁጥር ይግቡ</div>
+        <div style="color:var(--muted);font-size:14px;">ይመዝገቡ ወይም በስልክ ቁጥር ይግቡ</div>
       </div>
 
       <div class="tabs">
@@ -256,7 +256,7 @@
       </div>
 
       <form id="form-auth">
-        <input id="auth-name" class="field" type="text" placeholder="ሙሉ ስም (Full Name)" />
+        <input id="auth-name" class="field" type="text" placeholder="ሙሉ ስም (Full Name)" required />
         <input id="auth-phone" class="field" type="tel" placeholder="09xxxxxxxx ወይም +2519xxxxxxxx" required />
         <input id="auth-password" class="field" type="password" placeholder="ፓስወርድ (Min 4 chars)" minlength="4" required />
         <button id="auth-submit" class="btn" style="width:100%;" type="submit">ተመዝግበህ ግባ</button>
@@ -352,7 +352,7 @@
     function renderHeader() {
       const pill = $("balance-pill");
       const logoutBtn = $("btn-logout");
-      if (user) {
+      if (token && user) {
         pill.textContent = `💰 ${user.balance ?? 0}`;
         pill.classList.remove("hidden");
         logoutBtn.classList.remove("hidden");
@@ -363,6 +363,9 @@
     }
 
     function showScreen(name) {
+      if ((name === "home" || name === "game") && (!token || !user)) {
+        name = "auth";
+      }
       $("screen-auth").classList.toggle("hidden", name !== "auth");
       $("screen-home").classList.toggle("hidden", name !== "home");
       $("screen-game").classList.toggle("hidden", name !== "game");
@@ -426,57 +429,58 @@
     }
 
     async function tryAutoLogin(tg, params) {
-      const urlToken = params.get("token");
-      const urlPhone = params.get("phone");
+      const urlToken = (params.get("token") || "").trim();
+      const urlPhone = (params.get("phone") || "").trim();
 
       if (urlToken) {
         token = urlToken;
         localStorage.setItem(STORAGE_TOKEN_KEY, token);
       }
 
+      // 1) Token ካለ በBackend (/api/me) በማረጋገጥ ብቻ አስገባ
       if (token) {
         try {
           const me = await api("/api/me");
-          const profile = me.user || me.data || user || { phone: urlPhone || "" };
-          setSession(token, profile);
-          return true;
-        } catch (_) {
-          // Worker ላይ /api/me ገና ካልተዘጋጀ በURL token ብቻ አንዘጋው
-          if (urlToken) {
-            setSession(urlToken, user || { name: "Telegram User", phone: urlPhone || "", balance: 0 });
+          const profile = me.user || me.data;
+          if (profile) {
+            setSession(token, profile);
             return true;
           }
+        } catch (_) {
           setSession("", null);
         }
       }
 
+      // 2) Telegram Mini App initData ካለ በBackend አረጋግጥ
       const initData = tg?.initData || "";
       const tgUser = tg?.initDataUnsafe?.user;
       if (initData && tgUser?.id) {
         try {
           const res = await api("/api/auth/telegram", {
             method: "POST",
-            body: JSON.stringify({ initData, user: tgUser, phone: urlPhone || "" })
+            body: JSON.stringify({ initData, user: tgUser, phone: urlPhone })
           });
-          if (res.token) {
-            setSession(res.token, res.user || tgUser);
+          if (res.token && res.user) {
+            setSession(res.token, res.user);
             return true;
           }
         } catch (_) {}
       }
 
+      // 3) ምንም የተረጋገጠ መግቢያ ከሌለ ፎርሙ ይታያል
       if (urlPhone) {
         $("auth-phone").value = urlPhone;
       }
+      setSession("", null);
       return false;
     }
 
-    // Auth Tabs & Form
     $("tab-register").addEventListener("click", () => {
       authMode = "register";
       $("tab-register").classList.add("active");
       $("tab-login").classList.remove("active");
       $("auth-name").classList.remove("hidden");
+      $("auth-name").required = true;
       $("auth-submit").textContent = "ተመዝግበህ ግባ";
     });
 
@@ -485,6 +489,7 @@
       $("tab-login").classList.add("active");
       $("tab-register").classList.remove("active");
       $("auth-name").classList.add("hidden");
+      $("auth-name").required = false;
       $("auth-submit").textContent = "ግባ";
     });
 
@@ -492,16 +497,22 @@
       e.preventDefault();
       const phone = $("auth-phone").value.trim();
       const password = $("auth-password").value;
-      const name = $("auth-name").value.trim() || phone;
+      const name = $("auth-name").value.trim();
       const endpoint = authMode === "register" ? "/api/register" : "/api/login";
 
       try {
         $("auth-status").textContent = "በመጠበቅ ላይ...";
+        const payload = authMode === "register"
+          ? { name, phone, password }
+          : { phone, password };
         const res = await api(endpoint, {
           method: "POST",
-          body: JSON.stringify({ name, phone, password })
+          body: JSON.stringify(payload)
         });
-        setSession(res.token || "", res.user || { name, phone, balance: 0 });
+        if (!res.token || !res.user) {
+          throw new Error("የተረጋገጠ መግቢያ አልተመለሰም");
+        }
+        setSession(res.token, res.user);
         showScreen("home");
         toast("ተሳክቷል!");
       } catch (err) {
@@ -522,7 +533,9 @@
     $("btn-refresh-me").addEventListener("click", async () => {
       try {
         const res = await api("/api/me");
-        setSession(token, res.user || user);
+        const profile = res.user || res.data;
+        if (!profile) throw new Error("ተጠቃሚ አልተገኘም");
+        setSession(token, profile);
         showScreen("home");
         toast("ባላንስ ታድሷል");
       } catch (err) {
@@ -533,6 +546,10 @@
     $("btn-sound-test").addEventListener("click", () => playTone(880, 0.18));
 
     $("btn-new-game").addEventListener("click", () => {
+      if (!token || !user) {
+        showScreen("auth");
+        return;
+      }
       boardNumbers = generateCard();
       marked = new Set(["2,2"]);
       renderBoard();
