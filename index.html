@@ -7,22 +7,22 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #090a0d;
-      --panel: #12141a;
-      --panel-2: #1a1d26;
-      --crimson: #e11d48;
-      --crimson-glow: rgba(225, 29, 72, 0.35);
-      --gold: #f59e0b;
-      --ok: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #07140d;
+      --panel: #0e2418;
+      --panel-2: #143322;
+      --green: #16a34a;
+      --green-2: #22c55e;
+      --gold: #facc15;
+      --red: #dc2626;
+      --text: #f0fdf4;
+      --muted: #86efac;
+      --border: rgba(250, 204, 21, 0.22);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #123824 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
@@ -32,149 +32,115 @@
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 10px 14px;
-      background: rgba(9, 10, 13, 0.92); backdrop-filter: blur(12px);
+      background: rgba(7, 20, 13, 0.92); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; }
-    .badge {
-      width: 32px; height: 32px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--crimson), #9f1239);
-      display: grid; place-items: center;
-    }
     .pill {
       background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
       padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .pill.bal { border-color: rgba(225,29,72,0.45); display: flex; align-items: center; gap: 6px; }
-    .pill.bal .plus { color: var(--crimson); font-size: 15px; }
-    .wrap { max-width: 740px; margin: 0 auto; padding: 14px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 20px; padding: 16px; margin-bottom: 12px;
     }
-    .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .avatar {
-      width: 44px; height: 44px; border-radius: 50%; background: var(--crimson);
-      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+    .splash {
+      min-height: 76vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; gap: 12px;
     }
-    .rooms-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px; }
-    @media (max-width: 540px) { .rooms-grid { grid-template-columns: repeat(3, 1fr); } }
-    .room-btn {
-      background: var(--panel-2); border: 1px solid var(--border); color: #fff;
-      border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; font-weight: 800;
+    .emblem {
+      width: 92px; height: 92px; border-radius: 50%;
+      background: radial-gradient(circle, var(--gold), #a16207);
+      display: grid; place-items: center; font-size: 38px; font-weight: 900; color: #07140d;
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.35);
     }
-    .room-btn.active { border-color: var(--crimson); background: rgba(225, 29, 72, 0.18); }
+    .spinner {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.15); border-top-color: var(--gold);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .bal-box { text-align: center; padding: 14px; border-radius: 18px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 12px; }
+    .bal-big { font-size: 34px; font-weight: 900; color: var(--gold); }
+    .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .how-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; font-size: 11px; font-weight: 800; }
+    .btn-play {
+      width: 100%; border: 0; border-radius: 16px; padding: 15px;
+      background: linear-gradient(135deg, var(--green-2), var(--green));
+      color: #052e16; font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+    .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; cursor: pointer; color: #07140d; background: var(--gold); font-size: 13px; }
+    .btn.sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); margin-bottom: 10px; font-size: 14px; }
+    .bet-list { display: grid; gap: 10px; }
+    .bet-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--gold); font-size: 18px; font-weight: 900; cursor: pointer;
+    }
+    .bet-btn small { color: var(--muted); font-size: 12px; font-weight: 700; }
     .picker-grid {
       display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
-      max-height: 220px; overflow: auto; padding: 8px;
+      max-height: 210px; overflow: auto; padding: 8px;
       background: var(--panel-2); border-radius: 14px; margin: 10px 0;
     }
-    @media (max-width: 540px) { .picker-grid { grid-template-columns: repeat(8, 1fr); } }
-    .c-pick {
-      padding: 7px 0; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--panel); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .c-pick.sel { background: var(--gold); color: #090a0d; border-color: transparent; }
-    .c-pick:disabled { opacity: 0.3; cursor: not-allowed; }
-    .btn-play {
-      width: 100%; border: 0; border-radius: 16px; padding: 14px;
-      background: linear-gradient(135deg, #f43f5e, var(--crimson));
-      color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 10px 28px var(--crimson-glow);
-    }
-    .btn {
-      border: 0; border-radius: 12px; padding: 10px 14px;
-      font-weight: 800; cursor: pointer; color: #fff; background: var(--crimson); font-size: 13px;
-    }
-    .btn.sec { background: var(--panel-2); border: 1px solid var(--border); }
-    .field {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--panel-2);
-      color: var(--text); margin-bottom: 10px; font-size: 14px;
-    }
+    @media (max-width: 520px) { .picker-grid { grid-template-columns: repeat(8, 1fr); } }
+    .c-pick { padding: 7px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .c-pick.sel { background: var(--gold); color: #07140d; border-color: transparent; }
+    .c-pick:disabled { opacity: 0.35; cursor: not-allowed; }
+    .preview-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 10px 0; }
     .stats-strip {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      background: #fff; color: #0f172a; border-radius: 14px;
-      overflow: hidden; margin-bottom: 12px; text-align: center; font-weight: 900;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; margin-bottom: 10px; text-align: center; font-weight: 900;
     }
-    .stats-strip > div { padding: 8px 6px; border-right: 1px solid #e2e8f0; }
+    .stats-strip > div { padding: 8px 6px; border-right: 1px solid var(--border); }
     .stats-strip > div:last-child { border-right: 0; }
-    .stats-strip small { display: block; font-size: 10px; color: #64748b; }
-    .room-layout { display: grid; grid-template-columns: 155px 1fr; gap: 10px; }
+    .stats-strip small { display: block; font-size: 10px; color: var(--muted); }
+    .last-pills { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
+    .l-pill { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 12px; background: var(--panel-2); border: 2px solid var(--gold); }
+    .l-pill.main { background: var(--red); border-color: #fff; }
+    .room-layout { display: grid; grid-template-columns: 165px 1fr; gap: 10px; }
     @media (max-width: 560px) { .room-layout { grid-template-columns: 1fr; } }
     .master-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-    .m-head { font-size: 10px; font-weight: 900; text-align: center; color: var(--crimson); }
-    .m-cell {
-      font-size: 10px; font-weight: 700; text-align: center;
-      padding: 4px 0; border-radius: 5px; background: var(--panel-2); color: var(--muted);
-    }
-    .m-cell.hit { background: var(--crimson); color: #fff; }
-    .last-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-    .l-pill {
-      padding: 5px 9px; border-radius: 10px; font-size: 12px; font-weight: 900;
-      background: var(--panel-2); border: 1px solid var(--border);
-    }
-    .l-pill.main { background: var(--crimson); border-color: transparent; }
-    .cards-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid-5x5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0; }
-    .cell {
-      aspect-ratio: 1; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--panel-2); color: #fff; font-weight: 800; font-size: 13px;
-      display: grid; place-items: center; cursor: pointer;
-    }
-    .cell.marked { background: var(--ok); color: #052e16; border-color: transparent; }
-    .cell.free { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
-    .btn-bingo {
-      width: 100%; border: 0; border-radius: 12px; padding: 12px;
-      font-weight: 900; cursor: pointer; color: #fff;
-      background: linear-gradient(90deg, var(--gold), var(--crimson));
-    }
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.72);
-      display: flex; align-items: flex-end; justify-content: center;
-    }
-    .sheet {
-      width: 100%; max-width: 640px; background: var(--panel);
-      border-top-left-radius: 24px; border-top-right-radius: 24px;
-      padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow: auto;
-    }
-    .lines-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .mini-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 6px; }
-    .mini-5 i { aspect-ratio: 1; display: block; border-radius: 3px; background: var(--panel-2); }
-    .mini-5 i.on { background: var(--crimson); }
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      background: rgba(14, 16, 22, 0.96); border-top: 1px solid var(--border); padding: 6px 4px;
-    }
-    .nav-btn {
-      background: none; border: 0; color: var(--muted); font-size: 11px;
-      font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer; padding: 4px;
-    }
-    .nav-btn.active { color: #fff; }
-    .toast {
-      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90;
-      background: #111827; border: 1px solid rgba(255,255,255,0.2); color: #fff;
-      padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    }
-    .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .m-head { font-size: 11px; font-weight: 900; text-align: center; color: var(--gold); padding-bottom: 2px; }
+    .m-cell { font-size: 10px; font-weight: 800; text-align: center; padding: 5px 0; border-radius: 5px; background: var(--panel-2); color: var(--muted); }
+    .m-cell.hit { background: var(--red); color: #fff; }
+    .grid-5x5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+    .cell { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; cursor: pointer; }
+    .cell.marked { background: var(--green-2); color: #052e16; border-color: transparent; }
+    .cell.free { background: rgba(250, 204, 21, 0.25); color: var(--gold); }
+    .btn-bingo { width: 100%; border: 0; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 15px; cursor: pointer; color: #07140d; background: linear-gradient(90deg, var(--gold), #f59e0b); }
+    .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { width: 100%; max-width: 460px; background: var(--panel); border: 2px solid var(--gold); border-radius: 22px; padding: 18px; text-align: center; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(7, 20, 13, 0.96); border-top: 1px solid var(--border); padding: 6px 4px; }
+    .nav-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px; }
+    .nav-btn.active { color: var(--gold); }
+    .toast { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90; background: #052e16; border: 1px solid var(--gold); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .note { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><div class="badge">TB</div><span>TOKYO BINGO</span></div>
+    <div class="brand"><span>◆</span><span>TOKYO BINGO</span></div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button id="btn-voice" class="pill" type="button">🔊</button>
-      <button id="btn-top-bal" class="pill bal hidden" type="button"><span id="top-bal-text">0.00 Birr</span><span class="plus">+</span></button>
+      <button id="btn-top-bal" class="pill hidden" type="button"><span id="top-bal-text">0.00 Birr</span> +</button>
       <button id="btn-logout" class="pill hidden" type="button">ውጣ</button>
     </div>
   </header>
 
   <main class="wrap">
+    <section id="screen-splash" class="splash">
+      <div class="emblem">TB</div>
+      <h2 style="margin:0;">TOKYO BINGO</h2>
+      <div id="splash-sub" class="note">Welcome... Initializing game...</div>
+      <div class="spinner"></div>
+    </section>
+
     <section id="screen-auth" class="card hidden">
-      <h2 style="margin:0 0 6px;text-align:center;">TOKYO BINGO</h2>
-      <div class="note" style="text-align:center;margin-bottom:12px;">በስልክ ቁጥር ይመዝገቡ ወይም ይግቡ</div>
+      <h2 style="margin:0 0 8px;text-align:center;">TOKYO BINGO</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
         <button id="tab-reg" class="btn" type="button">መዝገብ</button>
         <button id="tab-log" class="btn sec" type="button">መግቢያ</button>
@@ -188,110 +154,108 @@
     </section>
 
     <section id="screen-lobby" class="hidden">
-      <div class="card profile-row">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div id="avatar" class="avatar">T</div>
-          <div>
-            <div class="note">እንኳን ደህና መጡ</div>
-            <div id="lobby-name" style="font-weight:900;font-size:17px;">Player</div>
-          </div>
-        </div>
-        <button id="btn-refresh" class="pill" type="button">ባላንስ አድስ</button>
-      </div>
-
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <div class="note">ያለዎት ባላንስ</div>
-          <div id="lobby-bal" style="font-size:26px;font-weight:900;">0.00 <span style="font-size:14px;color:var(--crimson);">Birr</span></div>
+        <div class="bal-box">
+          <div class="note">YOUR BALANCE</div>
+          <div id="lobby-bal" class="bal-big">0.00 Birr</div>
         </div>
-
-        <div style="font-weight:900;margin:14px 0 6px;">1. የጨዋታ ክፍል ይምረጡ (5 / 10 / 20 / 50 / 100)</div>
-        <div id="rooms-grid" class="rooms-grid"></div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-weight:900;">2. ካርቴላ ይምረጡ (1–200 • Max 2)</div>
-          <span id="picked-info" class="note">0 / 2 ተመርጧል</span>
+        <div class="how-grid">
+          <div class="how-box">1. CHOOSE BET<br><span class="note">5 levels</span></div>
+          <div class="how-box">2. GRAB CARDS<br><span class="note">up to 2</span></div>
+          <div class="how-box">3. CLAIM PRIZE<br><span class="note">shout BINGO!</span></div>
         </div>
-        <div id="picker-grid" class="picker-grid"></div>
-
-        <button id="btn-play" class="btn-play" type="button">Play Bingo (ጨዋታ ጀምር)</button>
-        <div id="lobby-status" class="note" style="margin-top:8px;"></div>
+        <button id="btn-go-bets" class="btn-play" type="button">Play Bingo</button>
+        <div class="note" style="text-align:center;margin-top:8px;">min. balance 5 Birr • Telebirr: 0941084017 (Yonas)</div>
       </div>
+    </section>
+
+    <section id="screen-bets" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <button id="btn-back-lobby" class="pill" type="button">← Back</button>
+        <strong>SELECT BET</strong>
+        <span class="note">5 rooms</span>
+      </div>
+      <div id="bet-list" class="bet-list"></div>
+    </section>
+
+    <section id="screen-picker" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <button id="btn-back-bets" class="pill" type="button">← Bets</button>
+        <strong id="picker-title">Room 5 Birr</strong>
+        <span id="picked-info" class="note">0 / 2</span>
+      </div>
+      <div id="picker-grid" class="picker-grid"></div>
+      <div id="preview-row" class="preview-row"></div>
+      <button id="btn-join-play" class="btn-play" type="button">Join & Play</button>
+      <div id="picker-status" class="note" style="margin-top:8px;"></div>
     </section>
 
     <section id="screen-room" class="hidden">
       <div class="stats-strip">
-        <div><small>POT</small><span id="st-pot">0 Birr</span></div>
-        <div><small>CALLED</small><span id="st-count">0 / 75</span></div>
-        <div><small>LAST #</small><span id="st-last">-</span></div>
+        <div><small>PRIZE</small><span id="st-pot">0 Birr</span></div>
+        <div><small>CALLED</small><span id="st-count">0</span></div>
+        <div><small>LAST #</small><span id="st-last">--</span></div>
       </div>
+      <div id="last-pills" class="last-pills"></div>
       <div class="room-layout">
-        <div class="card" style="padding:10px;"><div id="master-board" class="master-grid"></div></div>
-        <div>
-          <div class="card" style="padding:12px;">
-            <div class="note" style="margin-bottom:6px;">AUTO: <strong id="auto-state" style="color:#34d399;">ON</strong></div>
-            <div id="last-pills" class="last-pills"></div>
-            <div id="cards-wrap" class="cards-wrap"></div>
-            <button id="btn-bingo" class="btn-bingo" style="margin-top:10px;" type="button">🏆 BINGO!</button>
-            <div id="room-status" class="note" style="margin-top:8px;"></div>
-          </div>
+        <div class="card" style="padding:10px;margin:0;"><div id="master-board" class="master-grid"></div></div>
+        <div class="card" style="padding:10px;margin:0;">
+          <div id="cards-wrap" class="preview-row" style="margin:0 0 10px;"></div>
+          <button id="btn-bingo" class="btn-bingo" type="button">🏆 BINGO!</button>
+          <div id="room-status" class="note" style="margin-top:8px;text-align:center;"></div>
         </div>
       </div>
-      <button id="btn-leave" class="btn sec" style="width:100%;" type="button">← Leave Room (ከጨዋታ ውጣ)</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button id="btn-leave" class="btn sec" type="button">← Leave</button>
+        <button id="btn-sync" class="btn" type="button">↻ Refresh</button>
+      </div>
     </section>
 
     <section id="screen-transfer" class="card hidden">
-      <h3 style="margin:0 0 10px;">⇄ ገንዘብ ማስተላለፊያ (ቴሌብር)</h3>
-      <div class="card" style="background:var(--panel-2);padding:12px;text-align:center;">Balance: <strong id="tr-bal">0.00 Birr</strong></div>
-      <input id="tr-phone" class="field" type="tel" placeholder="Recipient Phone (09xxxxxxxx)" />
-      <input id="tr-amount" class="field" type="number" min="50" placeholder="Amount (Min 50 Birr)" />
-      <button id="btn-send-tr" class="btn-play" type="button">ላክ (Send)</button>
+      <h3>⇄ Transfer (Telebirr)</h3>
+      <input id="tr-phone" class="field" type="tel" placeholder="09xxxxxxxx" />
+      <input id="tr-amount" class="field" type="number" min="50" placeholder="Min 50 Birr" />
+      <button id="btn-send-tr" class="btn-play" type="button">Send</button>
       <div id="tr-status" class="note" style="margin-top:8px;"></div>
     </section>
 
     <section id="screen-leaders" class="card hidden">
-      <h3 style="margin:0 0 10px;">🏆 Leaders</h3>
-      <div id="leaders-list" class="note">በመጫን ላይ...</div>
+      <h3>🏆 Leaders</h3>
+      <div id="leaders-list" class="note">...</div>
     </section>
   </main>
 
-  <div id="modal-wallet" class="modal-bg hidden">
-    <div class="sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div><h3 style="margin:0;">ቦርሳ (Wallet) — ቴሌብር ብቻ</h3><div id="wallet-bal" class="note">Balance: 0.00 Birr</div></div>
-        <button id="close-wallet" class="pill" type="button">✕</button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <button id="wtab-dep" class="btn" type="button">Deposit</button>
-        <button id="wtab-wd" class="btn sec" type="button">Withdraw</button>
-      </div>
-      <div class="card" style="background:var(--panel-2);padding:12px;margin-bottom:10px;">
-        <div style="font-weight:900;color:#fca5a5;">Telebirr (ብቸኛ የክፍያ መንገድ)</div>
-        <div class="note">ስልክ: <strong>0941084017</strong> • ስም: <strong>Yonas</strong></div>
-      </div>
-      <div id="dep-box">
-        <input id="dep-amount" class="field" type="number" min="10" placeholder="Amount (Birr)" />
-        <input id="dep-phone" class="field" type="tel" placeholder="የላኩበት ቴሌብር ስልክ (09xxxxxxxx)" />
-        <input id="dep-ref" class="field" type="text" placeholder="Transaction ID / Ref" />
-        <button id="btn-dep-submit" class="btn-play" type="button">Deposit ጥያቄ ላክ</button>
-      </div>
-      <div id="wd-box" class="hidden">
-        <input id="wd-amount" class="field" type="number" min="150" placeholder="Amount (Min 150 Birr)" />
-        <input id="wd-phone" class="field" type="tel" placeholder="የሚቀበሉበት ቴሌብር ስልክ (09xxxxxxxx)" />
-        <button id="btn-wd-submit" class="btn-play" type="button">ገንዘብ ወጪ ጠይቅ</button>
-      </div>
-      <div id="wallet-status" class="note" style="margin-top:8px;"></div>
+  <div id="modal-gameover" class="modal-bg hidden">
+    <div class="modal-card">
+      <div style="font-size:20px;font-weight:900;color:var(--gold);">GAME OVER</div>
+      <div id="go-winner" class="note" style="margin:6px 0;">Round finished</div>
+      <div id="go-card" class="preview-row" style="justify-content:center;"></div>
+      <div id="go-timer" style="font-weight:900;margin-top:8px;">Closing in 5 seconds...</div>
     </div>
   </div>
 
-  <div id="modal-rules" class="modal-bg hidden">
-    <div class="sheet">
+  <div id="modal-wallet" class="modal-bg hidden">
+    <div class="modal-card" style="text-align:left;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;">የማሸነፊያ መስመሮች (Winning Lines)</h3>
-        <button id="close-rules" class="pill" type="button">✕</button>
+        <strong>Wallet — Telebirr (0941084017 • Yonas)</strong>
+        <button id="close-wallet" class="pill" type="button">✕</button>
       </div>
-      <div id="lines-grid" class="lines-grid"></div>
-      <button id="btn-got-it" class="btn-play" style="margin-top:12px;" type="button">ገባኝ! (Got It)</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button id="wtab-dep" class="btn" type="button">Deposit</button>
+        <button id="wtab-wd" class="btn sec" type="button">Withdraw</button>
+      </div>
+      <div id="dep-box">
+        <input id="dep-amount" class="field" type="number" min="10" placeholder="Amount (Birr)" />
+        <input id="dep-phone" class="field" type="tel" placeholder="የላኩበት ቴሌብር ስልክ" />
+        <input id="dep-ref" class="field" type="text" placeholder="Transaction ID" />
+        <button id="btn-dep-submit" class="btn-play" type="button">Submit Deposit</button>
+      </div>
+      <div id="wd-box" class="hidden">
+        <input id="wd-amount" class="field" type="number" min="150" placeholder="Min 150 Birr" />
+        <input id="wd-phone" class="field" type="tel" placeholder="የሚቀበሉበት ቴሌብር ስልክ" />
+        <button id="btn-wd-submit" class="btn-play" type="button">Request Withdraw</button>
+      </div>
+      <div id="wallet-status" class="note" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -300,7 +264,7 @@
     <button class="nav-btn" data-nav="deposit" type="button">👛<span>Deposit</span></button>
     <button class="nav-btn" data-nav="transfer" type="button">⇄<span>Transfer</span></button>
     <button class="nav-btn" data-nav="leaders" type="button">🏆<span>Leaders</span></button>
-    <button class="nav-btn" data-nav="rules" type="button">?<span>Rules</span></button>
+    <button class="nav-btn" data-nav="lobby" type="button">🎮<span>Lobby</span></button>
   </nav>
 
   <div id="toast" class="toast hidden"></div>
@@ -310,17 +274,10 @@
     const TOKEN_KEY = "tokyo_bingo_token";
     const USER_KEY = "tokyo_bingo_user";
 
-    const params = new URLSearchParams(window.location.search);
-    const urlToken = params.get("token");
-    if (urlToken) {
-      localStorage.setItem(TOKEN_KEY, urlToken);
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-
     let token = localStorage.getItem(TOKEN_KEY) || "";
     let user = JSON.parse(localStorage.getItem(USER_KEY) || "null");
     let authMode = "register";
-    let selectedStake = 1000;
+    let selectedStake = 500;
     let activeGame = null;
     let takenCards = new Set();
     let pickedCards = [];
@@ -329,39 +286,41 @@
     let poll = null;
     let lastSpoken = null;
     let voiceEnabled = true;
+    let gameOverShownFor = null;
 
     const $ = (id) => document.getElementById(id);
-    const toast = (m) => {
-      const el = $("toast"); el.textContent = m; el.classList.remove("hidden");
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
-    };
+    const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2500); };
+
+    function seededCard(stakeSantim, cardNum) {
+      let h = 2166136261;
+      const s = `TOKYO_BINGO_ROOM_${stakeSantim}_CARD_${cardNum}`;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      const rng = () => { h += 0x6d2b79f5; let t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const cols = [[1,15],[16,30],[31,45],[46,60],[61,75]];
+      const card = Array.from({length:5}, () => Array(5).fill(0));
+      for (let c = 0; c < 5; c++) {
+        const [min,max] = cols[c];
+        const pool = Array.from({length:max-min+1}, (_,i)=>min+i);
+        for (let i = pool.length-1; i > 0; i--) { const j = Math.floor(rng()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+        for (let r = 0; r < 5; r++) card[r][c] = (r===2 && c===2) ? 0 : pool[r];
+      }
+      return card;
+    }
 
     function speakCall(prefix, n) {
       if (!voiceEnabled || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(`${prefix} ${n}`);
-        u.rate = 1.05;
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
+      try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(`${prefix} ${n}`)); } catch (_) {}
     }
 
     function setSession(t, u) {
       token = t || ""; user = u || null;
       if (token) localStorage.setItem(TOKEN_KEY, token); else localStorage.removeItem(TOKEN_KEY);
       if (user) localStorage.setItem(USER_KEY, JSON.stringify(user)); else localStorage.removeItem(USER_KEY);
-      renderBal();
-    }
-
-    function renderBal() {
       const bal = Number(user?.balance ?? 0).toFixed(2);
       $("top-bal-text").textContent = `${bal} Birr`;
-      $("lobby-bal").innerHTML = `${bal} <span style="font-size:14px;color:var(--crimson);">Birr</span>`;
-      $("wallet-bal").textContent = `Balance: ${bal} Birr`;
-      $("tr-bal").textContent = `${bal} Birr`;
-      const logged = !!(token && user);
-      $("btn-top-bal").classList.toggle("hidden", !logged);
-      $("btn-logout").classList.toggle("hidden", !logged);
+      $("lobby-bal").textContent = `${bal} Birr`;
+      $("btn-top-bal").classList.toggle("hidden", !token);
+      $("btn-logout").classList.toggle("hidden", !token);
     }
 
     async function api(path, opts = {}) {
@@ -373,275 +332,194 @@
       return data;
     }
 
-    function showView(v) {
-      if (v !== "auth" && (!token || !user)) v = "auth";
-      if (v !== "room" && poll) { clearInterval(poll); poll = null; }
-      for (const id of ["screen-auth","screen-lobby","screen-room","screen-transfer","screen-leaders"]) $(id).classList.add("hidden");
-      if (v === "auth") $("screen-auth").classList.remove("hidden");
-      if (v === "lobby") {
-        $("screen-lobby").classList.remove("hidden");
-        const label = user.name || user.phone || "Player";
-        $("lobby-name").textContent = label;
-        $("avatar").textContent = String(label)[0].toUpperCase();
-        renderBal();
-        loadRoomsAndPicker().catch((e) => { $("lobby-status").textContent = e.message; });
-      }
-      if (v === "room") $("screen-room").classList.remove("hidden");
-      if (v === "transfer") { $("screen-transfer").classList.remove("hidden"); renderBal(); }
-      if (v === "leaders") { $("screen-leaders").classList.remove("hidden"); loadLeaders(); }
+    function showScreen(id) {
+      if (id !== "screen-room" && poll) { clearInterval(poll); poll = null; }
+      for (const s of ["screen-splash","screen-auth","screen-lobby","screen-bets","screen-picker","screen-room","screen-transfer","screen-leaders"]) $(s).classList.add("hidden");
+      $(id).classList.remove("hidden");
     }
 
-    function renderWinningLines() {
-      const patterns = [
-        { title: "አግድም (Horizontal)", cells: [10,11,12,13,14] },
-        { title: "ቀጥታ (Vertical)", cells: [2,7,12,17,22] },
-        { title: "ሰያፍ (Diagonal)", cells: [0,6,12,18,24] },
-        { title: "4 ማዕዘን (Corners)", cells: [0,4,20,24] }
-      ];
-      $("lines-grid").innerHTML = patterns.map((p) => {
-        const set = new Set(p.cells);
-        const grid = Array.from({ length: 25 }, (_, i) => `<i class="${set.has(i) ? "on" : ""}"></i>`).join("");
-        return `<div class="card" style="padding:10px;margin:0;"><div class="note" style="color:#fff;font-weight:800;">${p.title}</div><div class="mini-5">${grid}</div></div>`;
-      }).join("");
+    async function openBets() {
+      const res = await api("/api/rooms");
+      $("bet-list").innerHTML = (res.rooms || []).map((r) => `
+        <button class="bet-btn" type="button" onclick="openPicker(${r.stake_santim})">
+          <span>${r.birr} BIRR</span>
+          <small>${r.taken_cards}/200 cards • ${r.status}</small>
+        </button>
+      `).join("");
+      showScreen("screen-bets");
+    }
+
+    function renderCardBox(num, matrix, calledSet = new Set(), interactive = false) {
+      const box = document.createElement("div");
+      box.className = "card"; box.style.padding = "10px"; box.style.margin = "0";
+      box.innerHTML = `<div style="font-weight:900;font-size:12px;color:var(--gold);">Card #${num}</div>`;
+      const g = document.createElement("div"); g.className = "grid-5x5";
+      if (!markedMap[num]) markedMap[num] = new Set(["2,2"]);
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+        const v = matrix[r][c]; const isFree = r === 2 && c === 2; const key = `${r},${c}`;
+        const autoHit = !isFree && calledSet.has(v);
+        const marked = isFree || markedMap[num].has(key) || autoHit;
+        const b = document.createElement("button"); b.type = "button";
+        b.className = "cell" + (isFree ? " free marked" : marked ? " marked" : "");
+        b.textContent = isFree ? "FREE" : v;
+        if (interactive) b.onclick = () => { if (isFree) return; if (markedMap[num].has(key)) markedMap[num].delete(key); else markedMap[num].add(key); renderRoomCards(calledSet); };
+        g.appendChild(b);
+      }
+      box.appendChild(g);
+      return box;
     }
 
     function renderPicker() {
-      $("picked-info").textContent = `${pickedCards.length} / 2 ተመርጧል`;
-      $("picker-grid").innerHTML = Array.from({ length: 200 }, (_, i) => i + 1).map((n) => {
-        const isTaken = takenCards.has(n);
-        const isSel = pickedCards.includes(n);
-        return `<button type="button" class="c-pick ${isSel ? "sel" : ""}" ${isTaken ? "disabled" : ""} onclick="toggleCard(${n})">#${n}</button>`;
+      $("picker-title").textContent = `Room ${selectedStake / 100} Birr`;
+      $("picked-info").textContent = `${pickedCards.length} / 2`;
+      $("picker-grid").innerHTML = Array.from({length:200}, (_,i)=>i+1).map((n) => {
+        const dis = takenCards.has(n);
+        const sel = pickedCards.includes(n);
+        return `<button type="button" class="c-pick ${sel?"sel":""}" ${dis?"disabled":""} onclick="togglePick(${n})">#${n}</button>`;
       }).join("");
+      const prev = $("preview-row"); prev.innerHTML = "";
+      for (const n of pickedCards) prev.appendChild(renderCardBox(n, seededCard(selectedStake, n)));
     }
 
-    window.toggleCard = (n) => {
+    window.togglePick = (n) => {
       if (takenCards.has(n)) return;
-      if (pickedCards.includes(n)) pickedCards = pickedCards.filter((x) => x !== n);
-      else {
-        if (pickedCards.length >= 2) return toast("ከፍተኛ 2 ካርቴላ ብቻ መምረጥ ይቻላል");
-        pickedCards.push(n);
-      }
+      if (pickedCards.includes(n)) pickedCards = pickedCards.filter((x)=>x!==n);
+      else { if (pickedCards.length >= 2) return toast("Max 2 cards"); pickedCards.push(n); }
       renderPicker();
     };
 
-    async function loadRoomsAndPicker() {
-      const res = await api("/api/rooms");
-      $("rooms-grid").innerHTML = (res.rooms || []).map((r) => `
-        <button type="button" class="room-btn ${r.stake_santim === selectedStake ? "active" : ""}" onclick="selectRoom(${r.stake_santim})">
-          <div>${r.birr} Birr</div>
-          <div class="note">${r.taken_cards}/200</div>
-        </button>
-      `).join("");
-      const active = await api(`/api/games/active?stake_santim=${selectedStake}`);
+    window.openPicker = async (stake) => {
+      selectedStake = stake;
+      const active = await api(`/api/games/active?stake_santim=${stake}`);
       activeGame = active.game;
       takenCards = new Set(active.taken_cards || []);
       myCards = active.my_cards || [];
-      pickedCards = [];
+      pickedCards = myCards.map((x)=>x.card_number);
       renderPicker();
-    }
-
-    window.selectRoom = async (stake) => { selectedStake = stake; await loadRoomsAndPicker(); };
+      showScreen("screen-picker");
+    };
 
     function renderMaster(called) {
       const set = new Set(called);
-      const heads = ["B","I","N","G","O"].map((h) => `<div class="m-head">${h}</div>`).join("");
+      const h = ["B","I","N","G","O"].map((x)=>`<div class="m-head">${x}</div>`).join("");
       const cells = [];
-      for (let r = 0; r < 15; r++) for (let c = 0; c < 5; c++) {
-        const n = c * 15 + r + 1;
-        cells.push(`<div class="m-cell ${set.has(n) ? "hit" : ""}">${n}</div>`);
-      }
-      $("master-board").innerHTML = heads + cells.join("");
+      for (let r = 0; r < 15; r++) for (let c = 0; c < 5; c++) { const n = c*15+r+1; cells.push(`<div class="m-cell ${set.has(n)?"hit":""}">${n}</div>`); }
+      $("master-board").innerHTML = h + cells.join("");
     }
 
-    function renderMyCards() {
-      const wrap = $("cards-wrap");
-      wrap.innerHTML = "";
-      if (!myCards.length) {
-        wrap.innerHTML = `<div class="note">ካርቴላ አልያዙም — ከLobby ካርቴላ መርጠው ይግቡ።</div>`;
-        return;
-      }
-      for (const item of myCards) {
-        const num = item.card_number;
-        if (!markedMap[num]) markedMap[num] = new Set(["2,2"]);
-        const box = document.createElement("div");
-        box.className = "card"; box.style.padding = "10px"; box.style.margin = "0";
-        box.innerHTML = `<div style="font-weight:900;margin-bottom:6px;">Card #${num}</div>`;
-        const grid = document.createElement("div"); grid.className = "grid-5x5";
-        for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
-          const v = item.card[r][c]; const isFree = r === 2 && c === 2; const key = `${r},${c}`;
-          const b = document.createElement("button"); b.type = "button";
-          b.className = "cell" + (isFree ? " free marked" : markedMap[num].has(key) ? " marked" : "");
-          b.textContent = isFree ? "★" : v;
-          b.onclick = () => { if (isFree) return; if (markedMap[num].has(key)) markedMap[num].delete(key); else markedMap[num].add(key); renderMyCards(); };
-          grid.appendChild(b);
+    function renderRoomCards(calledSet) {
+      const wrap = $("cards-wrap"); wrap.innerHTML = "";
+      for (const item of myCards) wrap.appendChild(renderCardBox(item.card_number, item.card, calledSet, true));
+    }
+
+    function triggerGameOver(game) {
+      if (gameOverShownFor === game.id) return;
+      gameOverShownFor = game.id;
+      $("go-winner").textContent = `Winner Card #${game.winner_card_number || "-"} • Pot ${(Number(game.pot_santim||0)/100).toFixed(2)} Birr`;
+      const box = $("go-card"); box.innerHTML = "";
+      if (game.winner_card_number) box.appendChild(renderCardBox(game.winner_card_number, seededCard(game.stake_santim, game.winner_card_number)));
+      $("modal-gameover").classList.remove("hidden");
+      let sec = 5;
+      $("go-timer").textContent = `Closing in ${sec} seconds...`;
+      const iv = setInterval(async () => {
+        sec--;
+        $("go-timer").textContent = `Closing in ${Math.max(0, sec)} seconds...`;
+        if (sec <= 0) {
+          clearInterval(iv);
+          $("modal-gameover").classList.add("hidden");
+          showScreen("screen-lobby");
         }
-        box.appendChild(grid);
-        wrap.appendChild(box);
-      }
+      }, 1000);
     }
 
     function applyGame(game, cards) {
       activeGame = game;
-      if (Array.isArray(cards)) myCards = cards;
+      if (Array.isArray(cards) && cards.length) myCards = cards;
       const called = JSON.parse(game.called_numbers || "[]");
+      const set = new Set(called);
       renderMaster(called);
-      renderMyCards();
-      $("st-pot").textContent = `${(Number(game.pot_santim || 0) / 100).toFixed(0)} Birr`;
-      $("st-count").textContent = `${called.length} / 75`;
-      const last = called.length ? called[called.length - 1] : null;
-      const prefix = (n) => n <= 15 ? "B" : n <= 30 ? "I" : n <= 45 ? "N" : n <= 60 ? "G" : "O";
-      $("st-last").textContent = last ? `${prefix(last)}-${last}` : "-";
-      const recent = called.slice(-4).reverse();
-      $("last-pills").innerHTML = recent.length
-        ? recent.map((n, i) => `<div class="l-pill ${i === 0 ? "main" : ""}">${prefix(n)}${n}</div>`).join("")
-        : `<div class="note">ገና አልተጠራም</div>`;
-      const autoOn = Number(game.auto_call_enabled ?? 1) === 1;
-      $("auto-state").textContent = autoOn ? "ON" : "OFF";
-      $("auto-state").style.color = autoOn ? "#34d399" : "#f87171";
-      $("room-status").textContent = game.status === "finished"
-        ? `ጨዋታው ተጠናቋል • Winner Card #${game.winner_card_number || "-"}`
-        : `Status: ${game.status}`;
-      if (last && last !== lastSpoken) { lastSpoken = last; speakCall(prefix(last), last); }
+      renderRoomCards(set);
+      $("st-pot").textContent = `${(Number(game.pot_santim||0)/100).toFixed(0)} Birr`;
+      $("st-count").textContent = `${called.length}`;
+      const last = called.length ? called[called.length-1] : null;
+      const p = (n) => n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";
+      $("st-last").textContent = last ? `${p(last)}-${last}` : "--";
+      const rec = called.slice(-4).reverse();
+      $("last-pills").innerHTML = [0,1,2,3].map((i) => rec[i] !== undefined ? `<div class="l-pill ${i===0?"main":""}">${p(rec[i])}${rec[i]}</div>` : `<div class="l-pill">--</div>`).join("");
+      $("room-status").textContent = `Status: ${game.status} • Auto: ${Number(game.auto_call_enabled??1)===1?"ON":"OFF"}`;
+      if (last && last !== lastSpoken) { lastSpoken = last; speakCall(p(last), last); }
+      if (game.status === "finished") triggerGameOver(game);
     }
 
     async function syncRoom() {
-      const res = await api(`/api/games/active?stake_santim=${selectedStake}`);
-      applyGame(res.game, res.my_cards);
+      const r = await api(`/api/games/active?stake_santim=${selectedStake}`);
+      applyGame(r.game, r.my_cards);
     }
 
-    function openWallet(tab) {
-      $("modal-wallet").classList.remove("hidden");
-      const isDep = tab === "deposit";
-      $("dep-box").classList.toggle("hidden", !isDep);
-      $("wd-box").classList.toggle("hidden", isDep);
-      $("wtab-dep").className = isDep ? "btn" : "btn sec";
-      $("wtab-wd").className = !isDep ? "btn" : "btn sec";
-      $("wallet-status").textContent = "";
-    }
-
-    $("btn-voice").onclick = () => {
-      voiceEnabled = !voiceEnabled;
-      $("btn-voice").textContent = voiceEnabled ? "🔊" : "🔇";
-      toast(voiceEnabled ? "ድምጽ በርቷል" : "ድምጽ ጠፍቷል");
-    };
-    $("tab-reg").onclick = () => { authMode = "register"; $("tab-reg").className = "btn"; $("tab-log").className = "btn sec"; $("auth-submit").textContent = "ተመዝግበህ ግባ"; };
-    $("tab-log").onclick = () => { authMode = "login"; $("tab-log").className = "btn"; $("tab-reg").className = "btn sec"; $("auth-submit").textContent = "ግባ"; };
-    $("form-auth").onsubmit = async (e) => {
-      e.preventDefault();
+    $("btn-go-bets").onclick = () => openBets().catch((e)=>toast(e.message));
+    $("btn-back-lobby").onclick = () => showScreen("screen-lobby");
+    $("btn-back-bets").onclick = () => openBets().catch((e)=>toast(e.message));
+    $("btn-join-play").onclick = async () => {
       try {
-        const res = await api(authMode === "register" ? "/api/register" : "/api/login", {
-          method: "POST",
-          body: JSON.stringify({ phone: $("auth-phone").value.trim(), password: $("auth-pass").value })
-        });
-        setSession(res.token, { ...res.user, balance: Number(res.balance_santim || 0) / 100 });
-        showView("lobby"); toast("ተሳክቷል!");
-      } catch (err) { $("auth-status").textContent = err.message; }
-    };
-    $("btn-logout").onclick = () => { setSession("", null); showView("auth"); };
-    $("btn-refresh").onclick = async () => {
-      const me = await api("/api/me");
-      setSession(token, { ...me.user, balance: Number(me.balance_santim || 0) / 100 });
-      await loadRoomsAndPicker();
-      toast("ታድሷል");
-    };
-    $("btn-play").onclick = async () => {
-      try {
-        const active = await api(`/api/games/active?stake_santim=${selectedStake}`);
-        activeGame = active.game;
-        if (pickedCards.length) {
-          const joined = await api(`/api/games/${activeGame.id}/join`, {
-            method: "POST",
-            body: JSON.stringify({ card_numbers: pickedCards })
-          });
-          setSession(token, { ...user, balance: Number(joined.balance_santim || 0) / 100 });
-          myCards = joined.my_cards || [];
-        } else {
-          myCards = active.my_cards || [];
+        if (!pickedCards.length && !myCards.length) return toast("ቢያንስ 1 ካርቴላ ይምረጡ");
+        const newPicks = pickedCards.filter((n) => !myCards.some((m) => m.card_number === n));
+        if (newPicks.length) {
+          const j = await api(`/api/games/${activeGame.id}/join`, { method: "POST", body: JSON.stringify({ card_numbers: newPicks }) });
+          setSession(token, { ...user, balance: Number(j.balance_santim||0)/100 });
+          myCards = j.my_cards || [];
         }
-        markedMap = {};
-        lastSpoken = null;
-        applyGame(activeGame, myCards);
-        showView("room");
-        poll = setInterval(() => syncRoom().catch(() => {}), 2000);
-      } catch (e) { $("lobby-status").textContent = e.message; toast(e.message); }
+        markedMap = {}; lastSpoken = null; gameOverShownFor = null;
+        await syncRoom();
+        showScreen("screen-room");
+        poll = setInterval(() => syncRoom().catch(()=>{}), 2000);
+      } catch (e) { $("picker-status").textContent = e.message; toast(e.message); }
     };
     $("btn-bingo").onclick = async () => {
-      if (!activeGame?.id) return;
       try {
-        const res = await api(`/api/games/${activeGame.id}/bingo`, { method: "POST" });
-        setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
-        toast(`BINGO! Card #${res.card_number} • +${(Number(res.prize_santim || 0) / 100).toFixed(2)} Birr`);
+        const r = await api(`/api/games/${activeGame.id}/bingo`, { method: "POST" });
+        setSession(token, { ...user, balance: Number(r.balance_santim||0)/100 });
+        toast(`BINGO! +${(Number(r.prize_santim||0)/100).toFixed(2)} Birr`);
         await syncRoom();
       } catch (e) { toast(e.message); }
     };
-    $("btn-leave").onclick = () => showView("lobby");
-    $("btn-send-tr").onclick = async () => {
+    $("btn-leave").onclick = () => showScreen("screen-lobby");
+    $("btn-sync").onclick = () => syncRoom().catch((e)=>toast(e.message));
+    $("btn-voice").onclick = () => { voiceEnabled = !voiceEnabled; $("btn-voice").textContent = voiceEnabled ? "🔊" : "🔇"; };
+    $("tab-reg").onclick = () => { authMode = "register"; $("auth-submit").textContent = "ተመዝግበህ ግባ"; };
+    $("tab-log").onclick = () => { authMode = "login"; $("auth-submit").textContent = "ግባ"; };
+    $("form-auth").onsubmit = async (e) => {
+      e.preventDefault();
       try {
-        const res = await api("/api/wallet/transfer", {
-          method: "POST",
-          body: JSON.stringify({ recipient_phone: $("tr-phone").value.trim(), amount_santim: Math.round(Number($("tr-amount").value || 0) * 100) })
-        });
-        setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
-        $("tr-status").textContent = "ተላልፏል!"; toast("ተላልፏል!");
-      } catch (err) { $("tr-status").textContent = err.message; }
+        const r = await api(authMode==="register"?"/api/register":"/api/login", { method:"POST", body:JSON.stringify({ phone:$("auth-phone").value.trim(), password:$("auth-pass").value }) });
+        setSession(r.token, { ...r.user, balance: Number(r.balance_santim||0)/100 });
+        showScreen("screen-lobby");
+      } catch (err) { $("auth-status").textContent = err.message; }
     };
-    $("btn-dep-submit").onclick = async () => {
-      try {
-        await api("/api/wallet/deposit", {
-          method: "POST",
-          body: JSON.stringify({ amount_santim: Math.round(Number($("dep-amount").value || 0) * 100), sender_phone: $("dep-phone").value.trim(), tx_ref: $("dep-ref").value.trim() })
-        });
-        $("wallet-status").textContent = "የቴሌብር Deposit ጥያቄ ተልኳል።";
-      } catch (err) { $("wallet-status").textContent = err.message; }
-    };
-    $("btn-wd-submit").onclick = async () => {
-      try {
-        const res = await api("/api/wallet/withdraw", {
-          method: "POST",
-          body: JSON.stringify({ amount_santim: Math.round(Number($("wd-amount").value || 0) * 100), account_phone: $("wd-phone").value.trim() })
-        });
-        setSession(token, { ...user, balance: Number(res.balance_santim || 0) / 100 });
-        $("wallet-status").textContent = "የቴሌብር Withdraw ጥያቄ ተልኳል።";
-      } catch (err) { $("wallet-status").textContent = err.message; }
-    };
-    $("btn-top-bal").onclick = () => openWallet("deposit");
+    $("btn-logout").onclick = () => { setSession("", null); showScreen("screen-auth"); };
+    $("btn-top-bal").onclick = () => $("modal-wallet").classList.remove("hidden");
     $("close-wallet").onclick = () => $("modal-wallet").classList.add("hidden");
-    $("wtab-dep").onclick = () => openWallet("deposit");
-    $("wtab-wd").onclick = () => openWallet("withdraw");
-    $("close-rules").onclick = () => $("modal-rules").classList.add("hidden");
-    $("btn-got-it").onclick = () => $("modal-rules").classList.add("hidden");
-
-    async function loadLeaders() {
-      try {
-        const res = await api("/api/leaders");
-        $("leaders-list").innerHTML = (res.leaders || [])
-          .map((u, i) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>#${i + 1} ${u.name || u.phone}</span><strong>${(Number(u.balance_santim || 0) / 100).toFixed(2)} Birr</strong></div>`)
-          .join("") || "No data";
-      } catch (e) { $("leaders-list").textContent = e.message; }
-    }
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.onclick = () => {
-        if (!token || !user) return showView("auth");
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const nav = btn.dataset.nav;
-        if (nav === "deposit") return openWallet("deposit");
-        if (nav === "withdraw") return openWallet("withdraw");
-        if (nav === "rules") { renderWinningLines(); return $("modal-rules").classList.remove("hidden"); }
-        showView(nav);
+    $("wtab-dep").onclick = () => { $("dep-box").classList.remove("hidden"); $("wd-box").classList.add("hidden"); };
+    $("wtab-wd").onclick = () => { $("wd-box").classList.remove("hidden"); $("dep-box").classList.add("hidden"); };
+    $("btn-dep-submit").onclick = async () => { await api("/api/wallet/deposit", { method:"POST", body:JSON.stringify({ amount_santim:Math.round(Number($("dep-amount").value||0)*100), sender_phone:$("dep-phone").value.trim(), tx_ref:$("dep-ref").value.trim() }) }); $("wallet-status").textContent = "Sent"; };
+    $("btn-wd-submit").onclick = async () => { const r = await api("/api/wallet/withdraw", { method:"POST", body:JSON.stringify({ amount_santim:Math.round(Number($("wd-amount").value||0)*100), account_phone:$("wd-phone").value.trim() }) }); setSession(token, { ...user, balance:Number(r.balance_santim||0)/100 }); $("wallet-status").textContent = "Requested"; };
+    $("btn-send-tr").onclick = async () => { const r = await api("/api/wallet/transfer", { method:"POST", body:JSON.stringify({ recipient_phone:$("tr-phone").value.trim(), amount_santim:Math.round(Number($("tr-amount").value||0)*100) }) }); setSession(token, { ...user, balance:Number(r.balance_santim||0)/100 }); $("tr-status").textContent = "Sent"; };
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.onclick = () => {
+        if (!token) return showScreen("screen-auth");
+        const nav = b.dataset.nav;
+        if (nav === "deposit") { $("dep-box").classList.remove("hidden"); $("wd-box").classList.add("hidden"); return $("modal-wallet").classList.remove("hidden"); }
+        if (nav === "withdraw") { $("wd-box").classList.remove("hidden"); $("dep-box").classList.add("hidden"); return $("modal-wallet").classList.remove("hidden"); }
+        if (nav === "leaders") { api("/api/leaders").then((r)=>{ $("leaders-list").innerHTML=(r.leaders||[]).map((u,i)=>`<div>#${i+1} ${u.name||u.phone} — ${(u.balance_santim/100).toFixed(2)} Birr</div>`).join(""); }); return showScreen("screen-leaders"); }
+        showScreen("screen-lobby");
       };
     });
 
     window.addEventListener("DOMContentLoaded", async () => {
-      const tg = window.Telegram?.WebApp;
-      if (tg) { tg.ready(); tg.expand(); }
-      if (!token) return showView("auth");
-      try {
-        const me = await api("/api/me");
-        setSession(token, { ...me.user, balance: Number(me.balance_santim || 0) / 100 });
-        showView("lobby");
-      } catch (_) { setSession("", null); showView("auth"); }
+      const tg = window.Telegram?.WebApp; if (tg) { tg.ready(); tg.expand(); }
+      showScreen("screen-splash");
+      if (!token) return setTimeout(() => showScreen("screen-auth"), 700);
+      try { const me = await api("/api/me"); setSession(token, { ...me.user, balance:Number(me.balance_santim||0)/100 }); setTimeout(() => showScreen("screen-lobby"), 700); }
+      catch (_) { setSession("", null); showScreen("screen-auth"); }
     });
   </script>
 </body>
