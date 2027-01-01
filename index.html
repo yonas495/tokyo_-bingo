@@ -7,22 +7,22 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #07140d;
-      --panel: #0e2418;
-      --panel-2: #143322;
-      --green: #16a34a;
-      --green-2: #22c55e;
-      --gold: #facc15;
-      --red: #dc2626;
-      --text: #f0fdf4;
-      --muted: #86efac;
-      --border: rgba(250, 204, 21, 0.22);
+      --bg: #090a0d;
+      --panel: #12141c;
+      --panel-2: #191d28;
+      --crimson: #e11d48;
+      --crimson-2: #fb7185;
+      --gold: #f59e0b;
+      --ok: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(245, 158, 11, 0.22);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #123824 0%, var(--bg) 68%);
+      background: radial-gradient(circle at top, #240c16 0%, var(--bg) 62%);
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
@@ -32,15 +32,21 @@
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 10px 14px;
-      background: rgba(7, 20, 13, 0.92); backdrop-filter: blur(10px);
+      background: rgba(9, 10, 13, 0.92); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; letter-spacing: 0.4px; }
+    .badge {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--crimson), #9f1239);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: grid; place-items: center; color: var(--gold); font-size: 12px;
+    }
     .pill {
       background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
       padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 20px; padding: 16px; margin-bottom: 12px;
@@ -50,27 +56,29 @@
       align-items: center; justify-content: center; text-align: center; gap: 12px;
     }
     .emblem {
-      width: 92px; height: 92px; border-radius: 50%;
-      background: radial-gradient(circle, var(--gold), #a16207);
-      display: grid; place-items: center; font-size: 38px; font-weight: 900; color: #07140d;
-      box-shadow: 0 0 36px rgba(250, 204, 21, 0.35);
+      width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle, var(--crimson-2), var(--crimson));
+      border: 2px solid var(--gold);
+      display: grid; place-items: center; font-size: 34px; font-weight: 900; color: #fff;
+      box-shadow: 0 0 36px rgba(225, 29, 72, 0.35);
     }
     .spinner {
-      width: 40px; height: 40px; border-radius: 50%;
-      border: 4px solid rgba(255,255,255,0.15); border-top-color: var(--gold);
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.14); border-top-color: var(--gold);
       animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .bal-box { text-align: center; padding: 14px; border-radius: 18px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 12px; }
+    .bal-box { text-align: center; padding: 16px; border-radius: 18px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 12px; }
     .bal-big { font-size: 34px; font-weight: 900; color: var(--gold); }
     .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .how-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; font-size: 11px; font-weight: 800; }
     .btn-play {
       width: 100%; border: 0; border-radius: 16px; padding: 15px;
-      background: linear-gradient(135deg, var(--green-2), var(--green));
-      color: #052e16; font-size: 16px; font-weight: 900; cursor: pointer;
+      background: linear-gradient(135deg, var(--crimson), #be123c);
+      color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.3);
     }
-    .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; cursor: pointer; color: #07140d; background: var(--gold); font-size: 13px; }
+    .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; cursor: pointer; color: #090a0d; background: var(--gold); font-size: 13px; }
     .btn.sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); margin-bottom: 10px; font-size: 14px; }
     .bet-list { display: grid; gap: 10px; }
@@ -79,6 +87,7 @@
       padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border);
       background: var(--panel-2); color: var(--gold); font-size: 18px; font-weight: 900; cursor: pointer;
     }
+    .bet-btn:hover { border-color: var(--crimson); }
     .bet-btn small { color: var(--muted); font-size: 12px; font-weight: 700; }
     .picker-grid {
       display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
@@ -87,8 +96,8 @@
     }
     @media (max-width: 520px) { .picker-grid { grid-template-columns: repeat(8, 1fr); } }
     .c-pick { padding: 7px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .c-pick.sel { background: var(--gold); color: #07140d; border-color: transparent; }
-    .c-pick:disabled { opacity: 0.35; cursor: not-allowed; }
+    .c-pick.sel { background: var(--gold); color: #090a0d; border-color: transparent; }
+    .c-pick:disabled { opacity: 0.32; cursor: not-allowed; }
     .preview-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 10px 0; }
     .stats-strip {
       display: grid; grid-template-columns: repeat(3, 1fr);
@@ -100,30 +109,30 @@
     .stats-strip small { display: block; font-size: 10px; color: var(--muted); }
     .last-pills { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
     .l-pill { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 12px; background: var(--panel-2); border: 2px solid var(--gold); }
-    .l-pill.main { background: var(--red); border-color: #fff; }
+    .l-pill.main { background: var(--crimson); border-color: #fff; }
     .room-layout { display: grid; grid-template-columns: 165px 1fr; gap: 10px; }
     @media (max-width: 560px) { .room-layout { grid-template-columns: 1fr; } }
     .master-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
     .m-head { font-size: 11px; font-weight: 900; text-align: center; color: var(--gold); padding-bottom: 2px; }
     .m-cell { font-size: 10px; font-weight: 800; text-align: center; padding: 5px 0; border-radius: 5px; background: var(--panel-2); color: var(--muted); }
-    .m-cell.hit { background: var(--red); color: #fff; }
+    .m-cell.hit { background: var(--crimson); color: #fff; }
     .grid-5x5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
     .cell { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; cursor: pointer; }
-    .cell.marked { background: var(--green-2); color: #052e16; border-color: transparent; }
-    .cell.free { background: rgba(250, 204, 21, 0.25); color: var(--gold); }
-    .btn-bingo { width: 100%; border: 0; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 15px; cursor: pointer; color: #07140d; background: linear-gradient(90deg, var(--gold), #f59e0b); }
-    .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .cell.marked { background: var(--ok); color: #052e16; border-color: transparent; }
+    .cell.free { background: rgba(245, 158, 11, 0.25); color: var(--gold); }
+    .btn-bingo { width: 100%; border: 0; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 15px; cursor: pointer; color: #090a0d; background: linear-gradient(90deg, var(--gold), #fbbf24); }
+    .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-card { width: 100%; max-width: 460px; background: var(--panel); border: 2px solid var(--gold); border-radius: 22px; padding: 18px; text-align: center; }
-    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(7, 20, 13, 0.96); border-top: 1px solid var(--border); padding: 6px 4px; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(9, 10, 13, 0.96); border-top: 1px solid var(--border); padding: 6px 4px; }
     .nav-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px; }
     .nav-btn.active { color: var(--gold); }
-    .toast { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90; background: #052e16; border: 1px solid var(--gold); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .toast { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90; background: #180b12; border: 1px solid var(--crimson); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; }
     .note { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span>◆</span><span>TOKYO BINGO</span></div>
+    <div class="brand"><div class="badge">TB</div><span>TOKYO BINGO</span></div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button id="btn-voice" class="pill" type="button">🔊</button>
       <button id="btn-top-bal" class="pill hidden" type="button"><span id="top-bal-text">0.00 Birr</span> +</button>
@@ -135,7 +144,7 @@
     <section id="screen-splash" class="splash">
       <div class="emblem">TB</div>
       <h2 style="margin:0;">TOKYO BINGO</h2>
-      <div id="splash-sub" class="note">Welcome... Initializing game...</div>
+      <div class="note">Welcome... Initializing game...</div>
       <div class="spinner"></div>
     </section>
 
@@ -415,13 +424,14 @@
     function triggerGameOver(game) {
       if (gameOverShownFor === game.id) return;
       gameOverShownFor = game.id;
-      $("go-winner").textContent = `Winner Card #${game.winner_card_number || "-"} • Pot ${(Number(game.pot_santim||0)/100).toFixed(2)} Birr`;
+      const prizeSantim = Number(game.payout_santim ?? game.prize_santim ?? game.pot_santim ?? 0);
+      $("go-winner").textContent = `Winner Card #${game.winner_card_number || "-"} • Prize ${(prizeSantim/100).toFixed(2)} Birr`;
       const box = $("go-card"); box.innerHTML = "";
       if (game.winner_card_number) box.appendChild(renderCardBox(game.winner_card_number, seededCard(game.stake_santim, game.winner_card_number)));
       $("modal-gameover").classList.remove("hidden");
       let sec = 5;
       $("go-timer").textContent = `Closing in ${sec} seconds...`;
-      const iv = setInterval(async () => {
+      const iv = setInterval(() => {
         sec--;
         $("go-timer").textContent = `Closing in ${Math.max(0, sec)} seconds...`;
         if (sec <= 0) {
@@ -439,7 +449,8 @@
       const set = new Set(called);
       renderMaster(called);
       renderRoomCards(set);
-      $("st-pot").textContent = `${(Number(game.pot_santim||0)/100).toFixed(0)} Birr`;
+      const prizeSantim = Number(game.payout_santim ?? game.prize_santim ?? game.pot_santim ?? 0);
+      $("st-pot").textContent = `${(prizeSantim/100).toFixed(0)} Birr`;
       $("st-count").textContent = `${called.length}`;
       const last = called.length ? called[called.length-1] : null;
       const p = (n) => n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";
